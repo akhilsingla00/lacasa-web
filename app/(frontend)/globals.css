@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/inter";
+
+/* LACASA design system: quiet luxury. Graphite and warm stone, a brushed-bronze accent. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --color-ink: #0e0e10;
+  --color-graphite: #18181b;
+  --color-charcoal: #26262b;
+  --color-smoke: #6b6b72;
+  --color-mist: #a3a3a9;
+  --color-line: #e4dfd6;
+  --color-stone: #f5f2ec;
+  --color-sand: #ebe5da;
+  --color-paper: #fbfaf7;
+  --color-bronze: #a9844f;
+  --color-bronze-deep: #7a5d33;
+  --color-bronze-light: #d3b98f;
+  --color-brandblue: #00608c;
+  --color-whatsapp: #0e7a40;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-bronze-light);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-bronze);
+    outline-offset: 3px;
+  }
+}
+
+@utility container-lux {
+  @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+}
+@utility eyebrow {
+  @apply text-[11px] font-medium uppercase tracking-[0.28em] text-bronze-deep;
+}
+@utility display {
+  @apply font-display font-normal tracking-[-0.01em] leading-[1.02];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300;
+  transition-timing-function: var(--ease-lux);
+}
+@utility btn-dark {
+  @apply btn bg-ink text-stone hover:bg-charcoal;
+}
+@utility btn-light {
+  @apply btn bg-stone text-ink hover:bg-white;
+}
+@utility btn-outline {
+  @apply btn border border-ink/15 text-ink hover:border-ink/40 hover:bg-white;
+}
+@utility btn-outline-light {
+  @apply btn border border-white/25 text-stone hover:border-white/60 hover:bg-white/5;
+}
+@utility btn-bronze {
+  @apply btn bg-bronze text-white hover:bg-bronze-deep;
+}
+@utility link-lux {
+  @apply relative inline-flex items-center gap-2 text-sm font-medium;
+  &::after {
+    content: "";
+    @apply absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-500;
+  }
+  &:hover::after {
+    @apply scale-x-100;
+  }
+}
+@utility card-lux {
+  @apply rounded-[var(--radius-card)] bg-white ring-1 ring-line/70;
+}
+@utility input-lux {
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-mist outline-none transition focus:border-bronze focus:ring-2 focus:ring-bronze/15;
+}
+
+/* Product photos on white: blend into the stone background. */
+.on-stone img.product-shot {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
