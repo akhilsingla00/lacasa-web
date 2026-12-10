@@ -1,18 +1,34 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { RevealWords } from "./Reveal";
+import { ChevronRight } from "lucide-react";
 
-export function SectionHead({ eyebrow, title, text, href, linkText, dark = false }: { eyebrow?: string; title: string; text?: string; href?: string; linkText?: string; dark?: boolean }) {
+export function SectionHead({
+  eyebrow,
+  title,
+  text,
+  href,
+  linkText,
+  dark = false,
+  align = "center",
+}: {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  href?: string;
+  linkText?: string;
+  dark?: boolean;
+  align?: "center" | "left";
+}) {
+  const centered = align === "center";
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        {eyebrow ? <p className={`eyebrow ${dark ? "!text-bronze-light" : ""}`}>{eyebrow}</p> : null}
-        <RevealWords text={title} className="display mt-4 text-4xl sm:text-5xl lg:text-[64px]" />
-        {text ? <p className={`mt-5 max-w-xl leading-relaxed ${dark ? "text-stone/70" : "text-smoke"}`}>{text}</p> : null}
+    <div className={centered ? "mx-auto max-w-3xl text-center" : "flex flex-col gap-4 md:flex-row md:items-end md:justify-between"}>
+      <div className={centered ? "" : "max-w-2xl"}>
+        {eyebrow ? <p className={`eyebrow ${dark ? "!text-mist" : ""}`}>{eyebrow}</p> : null}
+        <h2 className={`headline ${eyebrow ? "mt-2" : ""} ${dark ? "text-white" : ""}`}>{title}</h2>
+        {text ? <p className={`subhead mt-4 ${centered ? "mx-auto max-w-2xl" : "max-w-xl"} ${dark ? "!text-mist" : ""}`}>{text}</p> : null}
       </div>
       {href ? (
-        <Link href={href} className={`link-lux shrink-0 ${dark ? "text-stone" : ""}`}>
-          {linkText ?? "View all"} <ArrowRight className="size-4" strokeWidth={1.5} />
+        <Link href={href} className={`link-lux shrink-0 ${centered ? "mt-5" : ""} ${dark ? "!text-accent-light" : ""}`}>
+          {linkText ?? "View all"} <ChevronRight className="size-4" strokeWidth={2} />
         </Link>
       ) : null}
     </div>

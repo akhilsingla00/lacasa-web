@@ -40,7 +40,7 @@ export default async function CategoryPage({ params }: Args) {
   const isLock = LOCK_CATEGORIES.includes(c.slug);
   return (
     <>
-      <PageHero eyebrow={c.tagline ?? "Collection"} title={c.name} text={c.description} crumbs={[{ name: "Products", path: "/products" }, { name: c.name, path: `/products/${c.slug}` }]} />
+      <PageHero eyebrow={c.tagline ?? "Collection"} title={c.name} text={c.description || c.tagline} crumbs={[{ name: "Products", path: "/products" }, { name: c.name, path: `/products/${c.slug}` }]} />
       <section className="container-lux pb-10">
         <ProductGrid items={toGridItems(products, settings, categories)} filters={isLock && products.length > 3} compare={isLock && products.length > 1} />
       </section>

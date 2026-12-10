@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { SmoothScroll } from "@/components/SmoothScroll";
 import { MotionPrefs } from "@/components/MotionPrefs";
 import { QuoteProvider } from "@/components/QuoteProvider";
 import { Header } from "@/components/Header";
@@ -24,11 +23,18 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#fbfaf7" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const [settings, categories, solutions, products] = await Promise.all([getSettings(), getCategories(), getSolutions(), getProducts()]);
-  const navCategories = categories.map((c) => ({ name: c.name, slug: c.slug, tagline: c.tagline, image: mediaUrl(c.image, "card") }));
+  const catId = (p: (typeof products)[number]) => (typeof p.category === "object" ? p.category?.id : p.category);
+  const navCategories = categories.map((c) => ({
+    name: c.name,
+    slug: c.slug,
+    tagline: c.tagline,
+    image: mediaUrl(c.image, "card"),
+    products: products.filter((p) => catId(p) === c.id).map((p) => ({ name: p.model || p.name, href: productPath(p, categories) })),
+  }));
   const navSolutions = solutions.map((s) => ({ label: s.menuLabel || s.title, slug: s.slug }));
   const searchItems = products.map((p) => {
     const cat = categories.find((c) => c.id === (typeof p.category === "object" ? p.category?.id : p.category));
@@ -45,7 +51,6 @@ export default async function FrontendLayout({ children }: { children: React.Rea
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <body className="min-h-dvh antialiased" suppressHydrationWarning>
-        <SmoothScroll />
         <Analytics gaId={settings.gaId} pixelId={settings.metaPixelId} />
         <JsonLd data={organizationJsonLd(settings)} />
         <QuoteProvider>

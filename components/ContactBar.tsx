@@ -27,37 +27,36 @@ export function ContactBar({ whatsapp, phone }: { whatsapp: string; phone: strin
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-ink p-3 pr-4 text-sm text-stone shadow-2xl md:bottom-24 md:left-auto md:right-6 md:mx-0"
+            className="fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl glass p-3 pr-4 text-[15px] text-ink shadow-[0_10px_40px_-10px_rgb(0_0_0/0.3)] md:bottom-24 md:left-auto md:right-6 md:mx-0"
             role="status"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-bronze">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-white">
               <Check className="size-4" />
             </span>
             <span className="min-w-0 flex-1 truncate">{lastAdded.name} added</span>
-            <Link href="/quote" className="shrink-0 font-medium text-bronze-light">
+            <Link href="/quote" className="shrink-0 text-accent">
               View list
             </Link>
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      <div className="fixed bottom-6 right-6 z-40 hidden items-center gap-1 rounded-full bg-ink/90 p-1.5 text-stone shadow-xl ring-1 ring-white/10 backdrop-blur md:flex">
-        <a href={whatsappUrl(whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] transition hover:bg-white/10">
-          <WhatsAppGlyph className="size-4 text-[#4fd67f]" /> WhatsApp
-        </a>
-        <a href={telUrl(phone)} className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] transition hover:bg-white/10">
-          <Phone className="size-4" strokeWidth={1.5} /> Call
-        </a>
-        <Link href="/quote" className="inline-flex items-center gap-2 rounded-full bg-stone px-4 py-2.5 text-[13px] font-medium text-ink">
-          <FileText className="size-4" strokeWidth={1.5} /> Quote{count ? ` (${count})` : ""}
-        </Link>
-      </div>
+      <a
+        href={whatsappUrl(whatsapp, waText)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with LACASA on WhatsApp"
+        className="group fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-whatsapp p-3.5 text-white shadow-[0_8px_30px_-6px_rgb(14_122_64/0.55)] transition-all duration-300 hover:pr-5 md:flex"
+      >
+        <WhatsAppGlyph className="size-6" />
+        <span className="max-w-0 overflow-hidden whitespace-nowrap text-[14px] font-medium transition-all duration-300 group-hover:max-w-40">Chat with us</span>
+      </a>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] text-[12px] font-medium backdrop-blur-xl md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 glass border-t border-black/5 pb-[env(safe-area-inset-bottom)] text-[11px] text-charcoal md:hidden">
         <a href={whatsappUrl(whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 py-2.5">
           <WhatsAppGlyph className="size-5 text-whatsapp" /> WhatsApp
         </a>
-        <a href={telUrl(phone)} className="flex flex-col items-center gap-1 border-x border-line py-2.5">
+        <a href={telUrl(phone)} className="flex flex-col items-center gap-1 py-2.5">
           <Phone className="size-5" strokeWidth={1.5} /> Call
         </a>
         <Link href="/quote" className="flex flex-col items-center gap-1 py-2.5">

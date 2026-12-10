@@ -7,17 +7,16 @@ export function Faqs({ faqs, title = "Questions, answered." }: { faqs: { questio
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
       <div>
-        <p className="eyebrow">FAQ</p>
-        <h2 className="display mt-4 text-4xl lg:text-5xl">{title}</h2>
+        <h2 className="text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">{title}</h2>
       </div>
       <div className="divide-y divide-line border-y border-line">
         {faqs.map((f) => (
           <details key={f.question} className="group py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-semibold tracking-[-0.015em] [&::-webkit-details-marker]:hidden">
               {f.question}
               <Plus className="size-4 shrink-0 transition group-open:rotate-45" strokeWidth={1.5} />
             </summary>
-            <p className="mt-3 max-w-2xl leading-relaxed text-smoke">{f.answer}</p>
+            <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-charcoal">{f.answer}</p>
           </details>
         ))}
       </div>

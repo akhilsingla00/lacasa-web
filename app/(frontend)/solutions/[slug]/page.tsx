@@ -36,7 +36,7 @@ export default async function SolutionPage({ params }: Args) {
       <PageHero eyebrow={s.title} title={s.headline} text={s.intro} crumbs={[{ name: "Solutions", path: `/solutions/${s.slug}` }, { name: s.menuLabel || s.title, path: `/solutions/${s.slug}` }]} />
       {img ? (
         <section className="container-lux">
-          <div className="relative aspect-[21/9] overflow-hidden rounded-[2rem] bg-ink">
+          <div className="relative aspect-[21/9] overflow-hidden rounded-[var(--radius-card)] bg-ink">
             <Image src={img} alt={mediaAlt(s.image, s.title)} fill preload sizes="100vw" className="object-cover" />
           </div>
         </section>
@@ -47,7 +47,7 @@ export default async function SolutionPage({ params }: Args) {
             {s.benefits.map((b, i) => (
               <Reveal key={b.id} delay={i * 0.06} className="h-full">
                 <div className="h-full bg-paper p-8">
-                  <span className="font-display text-3xl italic text-bronze">0{i + 1}</span>
+                  <span className="text-[17px] font-semibold text-accent">0{i + 1}</span>
                   <h3 className="mt-8 text-lg font-medium">{b.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-smoke">{b.text}</p>
                 </div>
@@ -58,7 +58,7 @@ export default async function SolutionPage({ params }: Args) {
       ) : null}
       {products.length ? (
         <section className="container-lux pb-24">
-          <h2 className="display text-4xl lg:text-5xl">Recommended</h2>
+          <h2 className="text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">Recommended</h2>
           <div className="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {products.map((p) => (
               <ProductCard key={p.id} product={p} settings={settings} categories={categories} />
@@ -70,10 +70,10 @@ export default async function SolutionPage({ params }: Args) {
         <div className="container-lux grid gap-12 py-24 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <p className="eyebrow">Talk to us</p>
-            <h2 className="display mt-4 text-4xl lg:text-5xl">{s.ctaText || "Get in touch"}</h2>
+            <h2 className="mt-1 text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">{s.ctaText || "Get in touch"}</h2>
             <p className="mt-5 max-w-md text-smoke">Share a few details and our team will call you back with recommendations and pricing.</p>
           </div>
-          <div className="rounded-[2rem] bg-white p-6 ring-1 ring-line sm:p-10">
+          <div className="rounded-[var(--radius-card)] bg-stone p-6 sm:p-10">
             <EnquiryForm kind={slug === "installers" ? "partner" : "quote"} defaultCustomerType={CUSTOMER_FOR[slug]} companyField={slug !== "homes"} submitLabel={s.ctaText || "Send"} />
           </div>
         </div>

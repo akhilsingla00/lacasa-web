@@ -15,7 +15,7 @@ export function AddToQuote({ item, variant = "icon", className = "" }: { item: O
           add(item);
         }}
         aria-label={added ? `${item.name} is in your quote list, add one more` : `Add ${item.name} to quote list`}
-        className={`grid size-10 place-items-center rounded-full bg-white/90 text-ink ring-1 ring-line backdrop-blur transition hover:bg-ink hover:text-stone ${className}`}
+        className={`grid size-9 place-items-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgb(0_0_0/0.10)] transition hover:bg-accent hover:text-white ${className}`}
       >
         {added ? <Check className="size-4" strokeWidth={1.6} /> : <Plus className="size-4" strokeWidth={1.6} />}
       </button>

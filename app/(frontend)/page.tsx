@@ -1,243 +1,219 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Mic, ShieldCheck, Truck } from "lucide-react";
-import type { Product } from "@/payload-types";
+import { BadgeCheck, ChevronRight, MessageCircle, Mic, Star, Truck, Users } from "lucide-react";
+import type { Category, Product } from "@/payload-types";
 import { getCategories, getHome, getProducts, getReviews, getSettings, getSolutions, productPath } from "@/lib/cms/queries";
 import { mediaAlt, mediaUrl } from "@/lib/media";
+import { whatsappUrl } from "@/lib/contact";
 import { ProductCard } from "@/components/ProductCard";
-import { Reveal, RevealWords } from "@/components/Reveal";
+import { Reveal } from "@/components/Reveal";
 import { SectionHead } from "@/components/SectionHead";
-import { Spotlight } from "@/components/home/Spotlight";
-import { EliteGlow } from "@/components/home/EliteGlow";
+import { HeroShowcase } from "@/components/home/HeroShowcase";
 import { CtaBand } from "@/components/CtaBand";
 import { Stars } from "@/components/Stars";
 
 export const revalidate = 300;
 
-const SCENES = [
-  { time: "6:30 am", title: "Good morning", text: "Curtains glide open with the sunrise and the lights warm up gently." },
-  { time: "7:40 pm", title: "Welcome home", text: "The door recognises you, the hallway lights come on and the AC is already cool." },
-  { time: "9:15 pm", title: "Movie night", text: "One touch on the Elite panel dims the lights and draws the curtains." },
-  { time: "Away", title: "Peace of mind", text: "Doors locked, a visitor at the gate on video, and every alert on your phone." },
+type TileSpec = { category: string; model?: string; tone: "stone" | "night" | "photo"; title?: string; text?: string; photo?: string };
+
+/* The product grid under the hero. Each tile shows up only if its product or category exists in the CMS. */
+const TILES: TileSpec[] = [
+  { category: "smart-door-locks", model: "LC825", tone: "stone", text: "Designer finishes for doors that make an entrance." },
+  { category: "glass-door-locks", model: "LC850", tone: "night", text: "Fingerprint, PIN and card access for frameless glass." },
+  { category: "motorized-curtains", tone: "photo", title: "Smart Curtains", text: "They open with the sun and close at your word." },
+  { category: "video-doorbells", tone: "stone", title: "Video Doorbell", text: "See and speak to every visitor, from anywhere." },
+  { category: "hotel-door-locks", tone: "stone", title: "Hotel Locks", text: "RFID card locks for hotels, PGs and serviced apartments." },
+  { category: "sensors-smart-plugs", tone: "night", title: "Sensors & Plugs", text: "The small things that make a home feel intelligent." },
 ];
+
+const catIdOf = (p: Product) => (typeof p.category === "object" ? p.category?.id : p.category);
+
+function TileLinks({ learn, enquire, dark }: { learn: string; enquire: string; dark?: boolean }) {
+  return (
+    <div className="mt-4 flex items-center justify-center gap-3">
+      <Link href={learn} className="btn-dark !px-5 !py-2 !text-[14px]">
+        Learn more
+      </Link>
+      <Link href={enquire} className={`${dark ? "btn-outline-light !text-accent-light !ring-accent-light hover:!bg-accent-light hover:!text-ink" : "btn-outline"} !px-5 !py-2 !text-[14px]`}>
+        Enquire
+      </Link>
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const [home, settings, categories, products, solutions, reviews] = await Promise.all([getHome(), getSettings(), getCategories(), getProducts(), getSolutions(), getReviews()]);
 
-  const featuredRel = (home.featuredProducts ?? []).filter((p): p is Product => typeof p === "object" && p._status === "published");
-  const featured = featuredRel.length ? featuredRel : products.filter((p) => p.featured);
-  const spotlight = (typeof home.spotlight === "object" && home.spotlight) || products.find((p) => p.model === "LC820") || null;
+  const spotlight = (typeof home.spotlight === "object" ? home.spotlight : null) ?? products.find((p) => p.model === "LC820");
   const elite = products.find((p) => p.slug === "elite-series-touch-panel");
-  const heroImg = mediaUrl(home.heroImage, "original");
+  const catBySlug = (slug: string) => categories.find((c) => c.slug === slug);
+  const firstOf = (c?: Category) => (c ? products.find((p) => catIdOf(p) === c.id) : undefined);
+  const lockCat = catBySlug("smart-door-locks");
+  const locks = lockCat ? products.filter((p) => catIdOf(p) === lockCat.id) : [];
+  const enquire = (p?: Product) => whatsappUrl(settings.whatsapp, `Hi LACASA, I'd like to know more about ${p?.name ?? "your products"}.`);
+
+  const tiles = TILES.map((t) => {
+    const cat = catBySlug(t.category);
+    if (!cat) return null;
+    const product = (t.model ? products.find((p) => p.model === t.model) : null) ?? firstOf(cat);
+    const img = product?.images?.[0]?.image;
+    const photo = t.tone === "photo" ? mediaUrl(cat.heroImage ?? cat.image ?? img, "large") : null;
+    return {
+      ...t,
+      key: t.category,
+      title: t.title ?? product?.model ?? cat.name,
+      text: t.text ?? product?.tagline ?? cat.tagline ?? "",
+      href: product && t.model ? productPath(product, categories) : `/products/${cat.slug}`,
+      enquire: enquire(product),
+      image: mediaUrl(img, "large"),
+      alt: mediaAlt(img, product?.name ?? cat.name),
+      photo,
+    };
+  }).filter((t): t is NonNullable<typeof t> => Boolean(t));
+
+  const rating = settings.googleRating?.toFixed(1) ?? "5.0";
+  const reasons = [
+    { icon: Star, title: `${rating} stars on Google`, text: `Rated by ${settings.googleReviewCount ?? "our"} customers who live with LACASA every day.` },
+    { icon: Users, title: "Free consultation", text: "Tell us about your home or project and we suggest exactly what fits." },
+    { icon: Truck, title: "Delivered across India", text: "With installation support wherever you are." },
+    { icon: MessageCircle, title: "Answers on WhatsApp", text: "Prices, photos and help from a real person on the team." },
+    { icon: Mic, title: "Works with your voice", text: "Alexa and Google Assistant, on supported products." },
+    { icon: BadgeCheck, title: "A registered Indian brand", text: "LACASA® is designed for Indian doors, homes and hotels." },
+  ];
+
+  const spotImg = spotlight?.images?.[0]?.image;
+  const spotHref = spotlight ? productPath(spotlight, categories) : "/products";
 
   return (
     <>
-      {/* Hero */}
-      <section className="container-lux pt-2">
-        <div className="relative isolate min-h-[78vh] overflow-hidden rounded-[2rem] bg-ink text-stone">
-          {heroImg ? (
-            <Image src={heroImg} alt={mediaAlt(home.heroImage, "Modern home with LACASA automation")} fill preload fetchPriority="high" quality={70} sizes="(min-width:1360px) 1320px, 100vw" className="-z-10 object-cover opacity-80" />
-          ) : null}
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/45 to-ink/10" />
-          <div className="flex min-h-[78vh] flex-col justify-end p-6 sm:p-10 lg:p-16">
-            <Reveal>
-              <p className="eyebrow !text-bronze-light">{home.heroEyebrow}</p>
-            </Reveal>
-            <RevealWords as="h1" text={home.heroTitle || "Quiet luxury for the intelligent home."} className="display mt-5 max-w-4xl text-[44px] sm:text-6xl lg:text-[88px]" />
-            <Reveal delay={0.3}>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-stone/80 sm:text-lg">{home.heroText}</p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Link href="/products" className="btn-light">
-                  Explore products <ArrowRight className="size-4" strokeWidth={1.5} />
-                </Link>
-                <Link href="/quote" className="btn-outline-light">
-                  Get a quote
-                </Link>
-                {settings.googleRating ? (
-                  <span className="ml-1 inline-flex items-center gap-2 text-sm text-stone/80">
-                    <Stars rating={settings.googleRating} />
-                    {settings.googleRating.toFixed(1)} on Google{settings.googleReviewCount ? ` · ${settings.googleReviewCount} reviews` : ""}
-                  </span>
-                ) : null}
-              </div>
-            </Reveal>
+      {/* Hero: the flagship lock */}
+      <section className="overflow-hidden bg-white pb-6 pt-12 text-center sm:pt-16">
+        <HeroShowcase image={mediaUrl(spotImg, "large")} alt={mediaAlt(spotImg, spotlight?.name ?? "LACASA smart lock")}>
+          <h1 className="font-display text-[48px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[72px] lg:text-[88px]">{spotlight?.model ?? "LACASA"}</h1>
+          <p className="mt-2 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">{home.spotlightTitle ?? "It knows your face."}</p>
+          <p className="subhead mt-3 max-w-[48ch]">{spotlight?.tagline ?? home.heroText}</p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <a href={enquire(spotlight)} target="_blank" rel="noopener noreferrer" className="btn-dark">
+              Enquire on WhatsApp
+            </a>
+            <Link href={spotHref} className="btn-outline">
+              Learn more
+            </Link>
           </div>
-        </div>
+        </HeroShowcase>
       </section>
 
-      {/* Categories */}
-      <section className="container-lux py-24 lg:py-32">
-        <SectionHead eyebrow="The collection" title="Everything your home needs to feel intelligent." href="/products" linkText="View all products" />
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c, i) => {
-            const img = mediaUrl(c.image, "card");
-            const big = i === 0;
-            return (
-              <Reveal key={c.id} delay={(i % 4) * 0.06} className={big ? "sm:col-span-2 lg:row-span-2" : ""}>
-                <Link href={`/products/${c.slug}`} className={`group on-stone relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-stone p-6 transition hover:bg-sand ${big ? "min-h-[420px] lg:min-h-[560px]" : "min-h-[260px]"}`}>
-                  <div className="relative z-10 flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className={big ? "display text-4xl" : "text-base font-medium"}>{c.name}</h3>
-                      {c.tagline ? <p className={`mt-2 max-w-xs text-smoke ${big ? "text-base" : "text-sm"}`}>{c.tagline}</p> : null}
-                    </div>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white ring-1 ring-line transition group-hover:bg-ink group-hover:text-stone">
-                      <ArrowRight className="size-4" strokeWidth={1.5} />
-                    </span>
-                  </div>
-                  {img ? (
-                    <div className="relative mt-4 flex-1">
-                      <Image src={img} alt={mediaAlt(c.image, c.name)} fill sizes={big ? "50vw" : "25vw"} className="product-shot object-contain transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-105" />
-                    </div>
-                  ) : null}
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Flagship spotlight */}
-      {spotlight ? (
-        <Spotlight
-          title={home.spotlightTitle || spotlight.name}
-          text={home.spotlightText || spotlight.summary || ""}
-          name={spotlight.name}
-          model={spotlight.model}
-          href={productPath(spotlight, categories)}
-          image={mediaUrl(spotlight.images?.[0]?.image, "large")}
-          methods={spotlight.unlockMethods ?? []}
-          highlights={(spotlight.highlights ?? []).map((h) => h.text)}
-        />
-      ) : null}
-
-      {/* Elite Series */}
+      {/* Elite Series: full-width black tile */}
       {elite ? (
-        <section className="bg-sand">
-          <div className="container-lux grid items-center gap-14 py-24 lg:grid-cols-[1.1fr_1fr] lg:py-32">
-            <Reveal>
-              <EliteGlow image={mediaUrl(elite.images?.[0]?.image, "large")} />
+        <section className="container-wide mt-3">
+          <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-night px-6 pt-14 text-center text-white sm:pt-16">
+            <p className="text-[17px] font-semibold text-mist">Elite Series</p>
+            <h2 className="headline mt-1 !text-white">Touch, perfected.</h2>
+            <p className="subhead mx-auto mt-3 max-w-[40ch] !text-mist">{elite.tagline ?? "Glass touch panels for every light, fan and curtain in the room."}</p>
+            <TileLinks learn={productPath(elite, categories)} enquire="/quote" dark />
+            <Reveal className="relative mx-auto mt-10 h-[260px] max-w-[880px] sm:h-[420px]">
+              <Image src={mediaUrl(elite.images?.[0]?.image, "large") ?? ""} alt={mediaAlt(elite.images?.[0]?.image, elite.name)} fill sizes="(min-width:1024px) 880px, 100vw" className="object-contain object-bottom" />
             </Reveal>
-            <div>
-              <p className="eyebrow">Elite Series touch panels</p>
-              <RevealWords text="Glass, aluminium and light. Nothing else." className="display mt-5 text-5xl lg:text-6xl" />
-              <p className="mt-6 max-w-lg leading-relaxed text-charcoal/80">{elite.summary}</p>
-              <ul className="mt-8 space-y-3 text-sm text-charcoal/80">
-                {(elite.highlights ?? []).map((h) => (
-                  <li key={h.id} className="flex gap-3">
-                    <span className="mt-2 size-1 shrink-0 rounded-full bg-bronze" />
-                    {h.text}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-10 flex flex-wrap gap-3">
-                <Link href={productPath(elite, categories)} className="btn-dark">
-                  Explore Elite Series <ArrowRight className="size-4" strokeWidth={1.5} />
-                </Link>
-                <Link href="/products/touch-panels" className="btn-outline">
-                  All touch panels
-                </Link>
-              </div>
-            </div>
           </div>
         </section>
       ) : null}
 
-      {/* Featured products */}
-      {featured.length ? (
-        <section className="container-lux py-24 lg:py-32">
-          <SectionHead eyebrow="Signature collection" title="Designed to be touched every day." href="/products" linkText="Shop the range" />
-          <div className="mt-14 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.slice(0, 8).map((p, i) => (
-              <Reveal key={p.id} delay={(i % 4) * 0.07}>
-                <ProductCard product={p} settings={settings} categories={categories} />
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* Scenes */}
-      <section className="bg-ink text-stone">
-        <div className="container-lux py-24 lg:py-32">
-          <SectionHead dark eyebrow="Smart living, one touch" title="Your day, quietly taken care of." text="Locks, panels, curtains and sensors work together through one app, your voice, or a single touch on the wall." />
-          <div className="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
-            {SCENES.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.08} className="h-full">
-                <div className="flex h-full flex-col bg-ink p-8">
-                  <span className="font-display text-xl italic text-bronze-light">{s.time}</span>
-                  <h3 className="mt-10 text-lg font-medium">{s.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-stone/65">{s.text}</p>
+      {/* Product tiles */}
+      <section className="container-wide mt-3 grid gap-3 md:grid-cols-2">
+        {tiles.map((t) => {
+          const dark = t.tone !== "stone";
+          return (
+            <article
+              key={t.key}
+              className={`group relative flex h-[520px] flex-col items-center overflow-hidden rounded-[var(--radius-card)] px-6 pt-12 text-center sm:h-[580px] ${
+                t.tone === "stone" ? "bg-stone text-ink" : "bg-night-tile text-white"
+              }`}
+            >
+              {t.photo ? (
+                <div className="absolute inset-x-0 bottom-0 h-[64%]">
+                  <Image src={t.photo} alt={t.alt} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.03]" />
+                  <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-night-tile to-transparent" />
                 </div>
-              </Reveal>
-            ))}
-          </div>
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-stone/60">
-            <span className="inline-flex items-center gap-2"><Mic className="size-4" strokeWidth={1.4} /> Works with Alexa & Google Assistant</span>
-            <span>Wi-Fi app control from anywhere</span>
-            <span>Scenes & schedules</span>
-          </div>
-        </div>
+              ) : null}
+              <div className="relative z-10">
+                <h2 className="text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">{t.title}</h2>
+                <p className={`mx-auto mt-2 max-w-[32ch] text-[17px] leading-snug sm:text-[19px] ${dark ? "text-white/80" : "text-charcoal"}`}>{t.text}</p>
+                <TileLinks learn={t.href} enquire={t.enquire} dark={dark} />
+              </div>
+              {!t.photo && t.image ? (
+                <div className="relative mt-6 w-full flex-1">
+                  <Image src={t.image} alt={t.alt} fill sizes="(min-width:768px) 40vw, 90vw" className={`object-contain object-bottom pb-8 transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.03] ${dark ? "" : "mix-blend-multiply"}`} />
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
       </section>
 
-      {/* Solutions */}
-      {solutions.length ? (
-        <section className="container-lux py-24 lg:py-32">
-          <SectionHead eyebrow="Who we work with" title="Made for homes. Ready for projects." />
-          <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {solutions.map((s, i) => {
-              const img = mediaUrl(s.image, "card");
-              return (
-                <Reveal key={s.id} delay={i * 0.07}>
-                  <Link href={`/solutions/${s.slug}`} className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-graphite p-6 text-stone">
-                    {img ? <Image src={img} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="-z-0 object-cover opacity-55 transition duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-105 group-hover:opacity-40" /> : null}
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
-                    <div className="relative">
-                      <p className="eyebrow !text-bronze-light">{s.menuLabel}</p>
-                      <h3 className="display mt-3 text-3xl">{s.headline}</h3>
-                      <span className="mt-5 inline-flex items-center gap-2 text-sm text-stone/80">
-                        Explore <ArrowRight className="size-4 transition group-hover:translate-x-1" strokeWidth={1.5} />
-                      </span>
-                    </div>
-                  </Link>
-                </Reveal>
-              );
-            })}
+      {/* Lock line-up */}
+      {locks.length ? (
+        <section className="mt-3 bg-stone py-20 sm:py-28">
+          <div className="container-lux">
+            <SectionHead title="Which lock is right for your door?" text="Every LACASA lock opens with your fingerprint. Choose the face recognition, camera and finish that suit your home." href={`/products/${lockCat!.slug}`} linkText="Compare all door locks" />
+          </div>
+          <div className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 sm:scroll-px-8 sm:px-8 xl:px-[calc((100vw-1180px)/2+2rem)]">
+            {locks.slice(0, 8).map((p, i) => (
+              <div key={p.id} className="w-[290px] shrink-0 snap-start sm:w-[320px]">
+                <ProductCard product={p} settings={settings} categories={categories} tone="white" preload={i < 2} />
+              </div>
+            ))}
           </div>
         </section>
       ) : null}
 
-      {/* Trust */}
-      <section className="border-y border-line bg-stone">
-        <div className="container-lux grid grid-cols-2 gap-8 py-12 lg:grid-cols-4">
-          {[
-            { icon: BadgeCheck, title: "LACASA®", text: "A registered Indian brand" },
-            { icon: ShieldCheck, title: `${settings.googleRating?.toFixed(1) ?? "5.0"} on Google`, text: `${settings.googleReviewCount ?? ""} verified reviews` },
-            { icon: Truck, title: "India-wide", text: "Delivery & installation support" },
-            { icon: Mic, title: "Voice ready", text: "Alexa & Google Assistant" },
-          ].map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex items-start gap-4">
-              <Icon className="mt-0.5 size-6 shrink-0 text-bronze" strokeWidth={1.3} />
-              <div>
-                <p className="text-sm font-medium">{title}</p>
-                <p className="mt-1 text-sm text-smoke">{text}</p>
-              </div>
+      {/* Why LACASA */}
+      <section className="py-20 sm:py-28">
+        <div className="container-lux">
+          <SectionHead title="Why people choose LACASA." text="Premium hardware is only half of it. Here is what comes with every lock, panel and curtain." />
+        </div>
+        <div className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-6 sm:scroll-px-8 sm:px-8 xl:px-[calc((100vw-1180px)/2+2rem)]">
+          {reasons.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="card-lux flex w-[280px] shrink-0 snap-start flex-col bg-stone p-8 shadow-none sm:w-[300px]">
+              <Icon className="size-8 text-accent" strokeWidth={1.5} />
+              <h3 className="mt-6 text-[24px] font-semibold leading-tight tracking-[-0.02em]">{title}</h3>
+              <p className="mt-3 text-[17px] leading-snug text-smoke">{text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Reviews (only real ones ticked in the admin) */}
+      {/* Solutions */}
+      {solutions.length ? (
+        <section className="container-lux pb-20 sm:pb-28">
+          <SectionHead title="Made for every kind of space." text="Whether it's your own home or a full residential project, we plan it with you." />
+          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {solutions.map((s) => (
+              <Link key={s.id} href={`/solutions/${s.slug}`} className="group flex min-h-[220px] flex-col rounded-[var(--radius-card)] bg-stone p-7 transition-colors hover:bg-sand">
+                <h3 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">{s.menuLabel || s.title}</h3>
+                <p className="mt-3 line-clamp-3 text-[15px] leading-snug text-smoke">{s.headline}</p>
+                <span className="mt-auto inline-flex items-center gap-1 pt-5 text-[15px] text-accent group-hover:underline">
+                  Explore <ChevronRight className="size-3.5" strokeWidth={2.2} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Reviews */}
       {reviews.length ? (
-        <section className="container-lux py-24 lg:py-32">
-          <SectionHead eyebrow="Reviews" title="In their words." href={settings.googleReviewsUrl ?? undefined} linkText="All Google reviews" />
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {reviews.slice(0, 6).map((r) => (
-              <figure key={r.id} className="card-lux flex flex-col p-8">
+        <section className="py-20 sm:py-28">
+          <div className="container-lux">
+            <SectionHead title={`${rating} out of 5 on Google.`} text="What homeowners say after living with LACASA." href={settings.googleReviewsUrl ?? undefined} linkText="Read all reviews" />
+          </div>
+          <div className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-6 sm:px-8 xl:px-[calc((100vw-1180px)/2+2rem)]">
+            {reviews.slice(0, 8).map((r) => (
+              <figure key={r.id} className="flex w-[320px] shrink-0 snap-start flex-col rounded-[var(--radius-card)] bg-stone p-8 sm:w-[360px]">
                 <Stars rating={r.rating ?? 5} />
-                <blockquote className="mt-5 flex-1 font-display text-2xl leading-snug">“{r.text}”</blockquote>
-                <figcaption className="mt-6 text-sm">
-                  <span className="font-medium">{r.author}</span>
-                  {r.detail ? <span className="text-smoke"> · {r.detail}</span> : null}
+                <blockquote className="mt-5 flex-1 text-[19px] leading-snug tracking-[-0.01em]">“{r.text}”</blockquote>
+                <figcaption className="mt-6 text-[15px]">
+                  <span className="font-semibold">{r.author}</span>
+                  {r.detail ? <span className="text-smoke">, {r.detail}</span> : null}
                 </figcaption>
               </figure>
             ))}

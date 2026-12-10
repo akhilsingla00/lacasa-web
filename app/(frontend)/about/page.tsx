@@ -30,7 +30,7 @@ export default async function AboutPage() {
       />
       <section className="container-lux grid items-center gap-14 pb-24 lg:grid-cols-2">
         <Reveal>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-stone">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-stone">
             <Image src="/brand/about.jpg" alt="Modern home with LACASA automation" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
           </div>
         </Reveal>
@@ -48,7 +48,7 @@ export default async function AboutPage() {
           {VALUES.map((v, i) => (
             <Reveal key={v.title} delay={i * 0.08}>
               <div className="p-8">
-                <span className="font-display text-5xl italic text-bronze-light">{v.title}</span>
+                <span className="text-[40px] font-semibold tracking-[-0.03em] text-white">{v.title}</span>
                 <p className="mt-6 max-w-xs leading-relaxed text-stone/70">{v.text}</p>
               </div>
             </Reveal>

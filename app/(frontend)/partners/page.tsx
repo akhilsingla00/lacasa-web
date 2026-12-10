@@ -27,7 +27,7 @@ export default function PartnersPage() {
           {PERKS.map(({ icon: Icon, title, text }, i) => (
             <Reveal key={title} delay={i * 0.06}>
               <div className="card-lux h-full p-8">
-                <Icon className="size-7 text-bronze" strokeWidth={1.3} />
+                <Icon className="size-7 text-accent" strokeWidth={1.3} />
                 <h3 className="mt-8 text-lg font-medium">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-smoke">{text}</p>
               </div>
@@ -39,10 +39,10 @@ export default function PartnersPage() {
         <div className="container-lux grid gap-12 py-24 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <p className="eyebrow">Apply</p>
-            <h2 className="display mt-4 text-4xl lg:text-5xl">Tell us about your business.</h2>
+            <h2 className="mt-1 text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">Tell us about your business.</h2>
             <p className="mt-5 max-w-md text-smoke">We review every application and call you within two working days.</p>
           </div>
-          <div className="rounded-[2rem] bg-white p-6 ring-1 ring-line sm:p-10">
+          <div className="rounded-[var(--radius-card)] bg-stone p-6 sm:p-10">
             <EnquiryForm kind="partner" defaultCustomerType="installer" companyField submitLabel="Apply now" />
           </div>
         </div>
