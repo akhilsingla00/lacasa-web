@@ -5,7 +5,7 @@ import { telUrl, whatsappUrl } from "@/lib/contact";
 
 const Social = ({ href, label, d }: { href?: string | null; label: string; d: string }) =>
   href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-10 place-items-center rounded-full ring-1 ring-ink/10 transition hover:bg-ink hover:text-stone">
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-8 place-items-center rounded-full transition hover:bg-sand hover:text-ink">
       <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
         <path d={d} />
       </svg>
@@ -24,92 +24,90 @@ const ICONS = {
 
 export function Footer({ settings, categories, solutions }: { settings: SiteSetting; categories: Category[]; solutions: Solution[] }) {
   const year = new Date().getFullYear();
+  const cols: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+    { title: "Shop and learn", links: [...categories.map((c) => ({ label: c.name, href: `/products/${c.slug}` })), { label: "All products", href: "/products" }] },
+    { title: "Solutions", links: [...solutions.map((s) => ({ label: s.menuLabel || s.title, href: `/solutions/${s.slug}` })), { label: "Projects", href: "/projects" }] },
+    {
+      title: "Help",
+      links: [
+        { label: "Installation & support", href: "/support" },
+        { label: "Request a quote", href: "/quote" },
+        { label: "Chat on WhatsApp", href: whatsappUrl(settings.whatsapp, "Hi LACASA, I need some help."), external: true },
+        { label: "Contact us", href: "/contact" },
+      ],
+    },
+    {
+      title: "About LACASA",
+      links: [
+        { label: "Our story", href: "/about" },
+        { label: "For builders & installers", href: "/partners" },
+        { label: "Privacy policy", href: "/privacy" },
+      ],
+    },
+  ];
   return (
-    <footer className="bg-sand text-ink">
-      <div className="container-lux grid gap-12 py-16 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:py-20">
-        <div>
-          <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} className="h-10 w-auto" />
-          <p className="mt-6 max-w-xs text-sm leading-relaxed text-charcoal/80">
-            Premium smart locks, touch panels and home automation, designed for Indian homes, builders and hotels.
-          </p>
-          <div className="mt-6 flex gap-2">
-            <Social href={settings.instagram} label="Instagram" d={ICONS.instagram} />
-            <Social href={settings.facebook} label="Facebook" d={ICONS.facebook} />
-            <Social href={settings.youtube} label="YouTube" d={ICONS.youtube} />
-            <Social href={settings.linkedin} label="LinkedIn" d={ICONS.linkedin} />
+    <footer className="mt-3 bg-stone text-[12px] leading-[1.33] text-smoke">
+      <div className="mx-auto max-w-[1080px] px-5 pb-6 pt-12 sm:px-6">
+        <p className="border-b border-line pb-4">
+          Prices shown include GST where listed. Installation is quoted separately for each home. LACASA® is a registered trademark.
+        </p>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 md:grid-cols-5">
+          {cols.map((c) => (
+            <div key={c.title}>
+              <h3 className="font-semibold text-ink">{c.title}</h3>
+              <ul className="mt-2.5 space-y-2">
+                {c.links.map((l) => (
+                  <li key={l.label}>
+                    {l.external ? (
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-charcoal/80 hover:text-ink hover:underline">
+                        {l.label}
+                      </a>
+                    ) : (
+                      <Link href={l.href} className="text-charcoal/80 hover:text-ink hover:underline">
+                        {l.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="col-span-2 md:col-span-1">
+            <h3 className="font-semibold text-ink">Visit or call</h3>
+            <address className="mt-2.5 space-y-2 not-italic text-charcoal/80">
+              {settings.address ? <p className="whitespace-pre-line">{settings.address}</p> : null}
+              <p>
+                <a href={telUrl(settings.phone)} className="hover:text-ink hover:underline">{settings.phone}</a>
+                {settings.phone2 ? (
+                  <>
+                    <br />
+                    <a href={telUrl(settings.phone2)} className="hover:text-ink hover:underline">{settings.phone2}</a>
+                  </>
+                ) : null}
+              </p>
+              {settings.email ? (
+                <p>
+                  <a href={`mailto:${settings.email}`} className="hover:text-ink hover:underline">{settings.email}</a>
+                </p>
+              ) : null}
+              {settings.hours ? <p>{settings.hours}</p> : null}
+            </address>
+            <div className="mt-4 flex gap-1 text-charcoal">
+              <Social href={settings.instagram} label="Instagram" d={ICONS.instagram} />
+              <Social href={settings.facebook} label="Facebook" d={ICONS.facebook} />
+              <Social href={settings.youtube} label="YouTube" d={ICONS.youtube} />
+              <Social href={settings.linkedin} label="LinkedIn" d={ICONS.linkedin} />
+            </div>
           </div>
         </div>
-        <div>
-          <p className="eyebrow">Products</p>
-          <ul className="mt-5 space-y-1 text-sm">
-            {categories.map((c) => (
-              <li key={c.id}>
-                <Link href={`/products/${c.slug}`} className="inline-block py-1 text-charcoal/80 transition hover:text-ink">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="eyebrow">Company</p>
-          <ul className="mt-5 space-y-1 text-sm">
-            {solutions.map((s) => (
-              <li key={s.id}>
-                <Link href={`/solutions/${s.slug}`} className="inline-block py-1 text-charcoal/80 transition hover:text-ink">
-                  {s.menuLabel || s.title}
-                </Link>
-              </li>
-            ))}
-            {[
-              ["/projects", "Projects"],
-              ["/partners", "Become a partner"],
-              ["/about", "About LACASA"],
-              ["/support", "Support & warranty"],
-              ["/contact", "Contact"],
-            ].map(([href, label]) => (
-              <li key={href}>
-                <Link href={href} className="inline-block py-1 text-charcoal/80 transition hover:text-ink">
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="eyebrow">Talk to us</p>
-          <ul className="mt-5 space-y-3 text-sm text-charcoal/80">
-            <li>
-              <a href={whatsappUrl(settings.whatsapp, "Hi LACASA, I'd like to know more about your products.")} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
-                WhatsApp {settings.phone}
-              </a>
-            </li>
-            {settings.phone2 ? (
-              <li>
-                <a href={telUrl(settings.phone2)} className="hover:text-ink">
-                  Call {settings.phone2}
-                </a>
-              </li>
-            ) : null}
-            <li>
-              <a href={`mailto:${settings.email}`} className="hover:text-ink">
-                {settings.email}
-              </a>
-            </li>
-            {settings.address ? <li className="whitespace-pre-line leading-relaxed">{settings.address}</li> : null}
-            {settings.hours ? <li>{settings.hours}</li> : null}
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-ink/10">
-        <div className="container-lux flex flex-col gap-2 py-6 text-xs text-charcoal/70 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} LACASA®. {settings.legalName ? `A product of ${settings.legalName}.` : ""} All rights reserved.
+            Copyright © {year} {settings.legalName || "LACASA"}. All rights reserved.
           </p>
-          <p className="flex gap-5">
-            <Link href="/privacy" className="hover:text-ink">Privacy</Link>
-            <Link href="/support" className="hover:text-ink">Warranty</Link>
-          </p>
+          <div className="flex items-center gap-3">
+            <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} className="h-4 w-auto opacity-80" />
+            <span>India</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -53,8 +53,8 @@ export default async function ContactPage() {
             <iframe title="LACASA on Google Maps" src={`https://www.google.com/maps?q=${mapQuery}&output=embed`} className="size-full grayscale-[0.4]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
         </div>
-        <div className="rounded-[2rem] bg-white p-6 ring-1 ring-line sm:p-10">
-          <h2 className="display text-3xl">Send us a message</h2>
+        <div className="rounded-[var(--radius-card)] bg-stone p-6 sm:p-10">
+          <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">Send us a message</h2>
           <div className="mt-8">
             <EnquiryForm kind="contact" />
           </div>

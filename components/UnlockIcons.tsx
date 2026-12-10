@@ -25,19 +25,19 @@ export function UnlockIcons({ methods, limit, dark = false }: { methods?: string
   if (!methods?.length) return null;
   const shown = limit ? methods.slice(0, limit) : methods;
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Ways to unlock">
+    <ul className="flex flex-wrap items-center gap-1" aria-label="Ways to unlock">
       {shown.map((m) => (
         <li
           key={m}
           title={unlockLabel(m)}
-          className={`grid size-8 place-items-center rounded-full ${dark ? "bg-white/8 text-stone ring-1 ring-white/10" : "bg-stone text-charcoal ring-1 ring-line"}`}
+          className={`grid size-7 place-items-center ${dark ? "text-white/80" : "text-charcoal"}`}
         >
-          <UnlockIcon method={m} className="size-4" />
+          <UnlockIcon method={m} className="size-[18px]" />
           <span className="sr-only">{unlockLabel(m)}</span>
         </li>
       ))}
       {limit && methods.length > limit ? (
-        <li className={`grid h-8 place-items-center rounded-full px-2.5 text-xs ${dark ? "text-mist" : "text-smoke"}`}>+{methods.length - limit}</li>
+        <li className={`grid h-7 place-items-center px-1 text-xs ${dark ? "text-mist" : "text-smoke"}`}>+{methods.length - limit}</li>
       ) : null}
     </ul>
   );

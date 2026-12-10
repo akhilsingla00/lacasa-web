@@ -31,8 +31,8 @@ export default async function SupportPage() {
       <section className="container-lux pb-20">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map(({ icon: Icon, title, text, href, cta }) => (
-            <a key={title} href={href} target="_blank" rel="noopener noreferrer" className="card-lux group flex flex-col p-8 transition hover:ring-bronze/40">
-              <Icon className="size-7 text-bronze" strokeWidth={1.3} />
+            <a key={title} href={href} target="_blank" rel="noopener noreferrer" className="card-lux group flex flex-col p-8 transition hover:ring-accent/40">
+              <Icon className="size-7 text-accent" strokeWidth={1.3} />
               <h3 className="mt-8 text-lg font-medium">{title}</h3>
               <p className="mt-2 flex-1 text-sm text-smoke">{text}</p>
               <span className="link-lux mt-6 w-fit">{cta}</span>

@@ -23,8 +23,8 @@ export function EnquiryForm({ kind, items, submitLabel = "Send enquiry", default
   if (sent) {
     return (
       <div className="rounded-[var(--radius-card)] bg-stone p-8 text-center">
-        <CheckCircle2 className="mx-auto size-10 text-bronze" strokeWidth={1.3} />
-        <h3 className="display mt-4 text-3xl">Thank you.</h3>
+        <CheckCircle2 className="mx-auto size-10 text-accent" strokeWidth={1.3} />
+        <h3 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.02em]">Thank you.</h3>
         <p className="mx-auto mt-3 max-w-sm text-smoke">We&apos;ve received your {kind === "partner" ? "application" : "enquiry"}. Our team will call or WhatsApp you shortly, usually within a few working hours.</p>
       </div>
     );

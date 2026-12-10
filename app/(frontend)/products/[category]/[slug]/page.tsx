@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Download, Phone } from "lucide-react";
+import { ChevronRight, Download, Phone } from "lucide-react";
 import type { Product } from "@/payload-types";
 import { categorySlugOf, getCategories, getPayloadClient, getProduct, getProducts, getSettings } from "@/lib/cms/queries";
 import { isMedia, mediaAlt, mediaUrl } from "@/lib/media";
@@ -60,33 +60,49 @@ export default async function ProductPage({ params }: Args) {
   const relatedPicked = (p.related ?? []).filter((r): r is Product => typeof r === "object" && r._status === "published");
   const related = relatedPicked.length ? relatedPicked : (await getProducts(String(cat?.id))).filter((x) => x.id !== p.id).slice(0, 4);
 
+  const quoteItem = { id: String(p.id), slug: p.slug, name: p.name, model: p.model, image: mediaUrl(p.images?.[0]?.image, "card"), href: path };
+
   return (
     <>
-      <div className="container-lux pt-8">
+      {/* Product sub-nav */}
+      <div className="glass sticky top-12 z-40 border-b border-black/[0.08]">
+        <div className="mx-auto flex h-[52px] max-w-[1080px] items-center justify-between gap-4 px-4 sm:px-6">
+          <p className="truncate text-[19px] font-semibold tracking-[-0.02em] sm:text-[21px]">{p.model || p.name}</p>
+          <div className="flex shrink-0 items-center gap-5">
+            <nav className="hidden items-center gap-5 text-[12px] text-ink/75 sm:flex" aria-label={`${p.name} sections`}>
+              <a href="#overview" className="hover:text-ink">Overview</a>
+              {p.highlights?.length ? <a href="#highlights" className="hover:text-ink">Highlights</a> : null}
+              {p.specs?.length ? <a href="#specs" className="hover:text-ink">Tech specs</a> : null}
+            </nav>
+            <a href={whatsappUrl(settings.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="btn-dark !px-3.5 !py-1 !text-[12px]">
+              Enquire
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-lux pt-6">
         <Breadcrumbs items={[{ name: "Products", path: "/products" }, ...(cat ? [{ name: cat.name, path: `/products/${cat.slug}` }] : []), { name: p.name, path }]} />
       </div>
 
-      <section className="container-lux grid gap-12 py-10 lg:grid-cols-2 lg:gap-16 lg:py-14">
+      <section id="overview" className="container-lux grid scroll-mt-28 gap-10 pb-16 pt-6 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-24">
         <Gallery images={images} name={p.name} />
 
-        <div className="lg:pt-6">
-          <div className="flex flex-wrap items-center gap-3">
-            {p.model ? <span className="eyebrow">{p.model}</span> : null}
-            {p.badge ? <span className="rounded-full bg-ink px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-stone">{p.badge}</span> : null}
-          </div>
-          <h1 className="display mt-4 text-5xl lg:text-6xl">{p.name}</h1>
-          {p.tagline ? <p className="mt-4 text-lg text-smoke">{p.tagline}</p> : null}
-          <div className="mt-8">
+        <div className="lg:pt-4">
+          {p.badge ? <p className="text-[14px] font-semibold text-[#b64400]">{p.badge}</p> : null}
+          <h1 className="mt-1 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[48px]">{p.name}</h1>
+          {p.tagline ? <p className="mt-3 text-[19px] leading-snug text-charcoal sm:text-[21px]">{p.tagline}</p> : null}
+          <div className="mt-6">
             <PriceTag info={price} size="lg" showNote />
           </div>
 
           {p.finishes?.length ? (
-            <div className="mt-8">
-              <p className="text-xs uppercase tracking-[0.2em] text-smoke">Finishes</p>
-              <ul className="mt-3 flex flex-wrap gap-3">
+            <div className="mt-8 border-t border-line pt-6">
+              <p className="text-[17px] font-semibold">Finish. <span className="font-normal text-smoke">Available in {p.finishes.length}.</span></p>
+              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
                 {p.finishes.map((f) => (
-                  <li key={f.id} className="inline-flex items-center gap-2 rounded-full bg-stone py-1.5 pl-1.5 pr-4 text-sm">
-                    <span className="size-6 rounded-full ring-1 ring-ink/10" style={{ background: f.swatch || "#ccc" }} />
+                  <li key={f.id} className="flex flex-col items-center gap-1.5 text-[12px] text-smoke">
+                    <span className="size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" style={{ background: f.swatch || "#ccc" }} />
                     {f.name}
                   </li>
                 ))}
@@ -94,82 +110,84 @@ export default async function ProductPage({ params }: Args) {
             </div>
           ) : null}
 
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href={whatsappUrl(settings.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="btn bg-whatsapp text-white hover:brightness-110">
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <a href={whatsappUrl(settings.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="btn w-full bg-whatsapp !py-3.5 text-white hover:brightness-110">
               <WhatsAppGlyph className="size-4" /> Enquire on WhatsApp
             </a>
-            <a href={telUrl(settings.phone)} className="btn-dark">
-              <Phone className="size-4" strokeWidth={1.5} /> Call {settings.phone}
-            </a>
-            <AddToQuote variant="button" item={{ id: String(p.id), slug: p.slug, name: p.name, model: p.model, image: mediaUrl(p.images?.[0]?.image, "card"), href: path }} />
+            <AddToQuote variant="button" className="w-full !py-3.5" item={quoteItem} />
           </div>
-          <p className="mt-4 text-xs text-smoke">Installation available across India. Ask us about project and dealer pricing.</p>
-
-          {p.summary ? <p className="mt-10 border-t border-line pt-8 leading-relaxed text-charcoal/85">{p.summary}</p> : null}
-
-          {p.highlights?.length ? (
-            <ul className="mt-6 space-y-3 text-sm text-charcoal/85">
-              {p.highlights.map((h) => (
-                <li key={h.id} className="flex gap-3">
-                  <span className="mt-2 size-1 shrink-0 rounded-full bg-bronze" />
-                  {h.text}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-smoke">
+            <a href={telUrl(settings.phone)} className="inline-flex items-center gap-1.5 text-accent hover:underline">
+              <Phone className="size-3.5" strokeWidth={1.8} /> Call {settings.phone}
+            </a>
+            <span>Installation available across India.</span>
+          </p>
 
           {p.unlockMethods?.length ? (
-            <div className="mt-10">
-              <p className="text-xs uppercase tracking-[0.2em] text-smoke">{p.unlockMethods.length} ways to unlock</p>
-              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="mt-8 border-t border-line pt-6">
+              <p className="text-[17px] font-semibold">{p.unlockMethods.length} ways to unlock.</p>
+              <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {p.unlockMethods.map((m) => (
-                  <li key={m} className="flex items-center gap-3 rounded-2xl bg-stone px-4 py-3 text-[13px]">
-                    <UnlockIcon method={m} className="size-5 text-bronze-deep" />
+                  <li key={m} className="flex flex-col items-center gap-2 rounded-2xl bg-stone px-2 py-4 text-center text-[12px] leading-tight text-charcoal">
+                    <UnlockIcon method={m} className="size-6 text-ink" />
                     {unlockLabel(m)}
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
-          {p.doorTypes?.length ? <p className="mt-6 text-sm text-smoke">Suits: {p.doorTypes.map(doorTypeLabel).join(", ")}</p> : null}
+          {p.doorTypes?.length ? <p className="mt-5 text-[14px] text-smoke">Suits {p.doorTypes.map(doorTypeLabel).join(", ").toLowerCase()}.</p> : null}
         </div>
       </section>
 
-      {p.specs?.length ? (
-        <section className="bg-stone">
-          <div className="container-lux grid gap-10 py-20 lg:grid-cols-[1fr_2fr] lg:py-28">
-            <div>
-              <p className="eyebrow">Specifications</p>
-              <h2 className="display mt-4 text-4xl lg:text-5xl">The details.</h2>
-            </div>
-            <Reveal>
-              <dl className="divide-y divide-line border-y border-line">
-                {p.specs.map((s) => (
-                  <div key={s.id} className="grid grid-cols-[minmax(120px,1fr)_2fr] gap-6 py-4 text-sm">
-                    <dt className="text-smoke">{s.label}</dt>
-                    <dd>{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {p.downloads?.length ? (
-                <div className="mt-8 flex flex-wrap gap-3">
-                  {p.downloads.map((d) =>
-                    isMedia(d.file) && d.file.url ? (
-                      <a key={d.id} href={d.file.url} target="_blank" rel="noopener noreferrer" className="btn-outline">
-                        <Download className="size-4" strokeWidth={1.5} /> {d.label}
-                      </a>
-                    ) : null,
-                  )}
-                </div>
-              ) : null}
-            </Reveal>
+      {p.summary || p.highlights?.length ? (
+        <section id="highlights" className="scroll-mt-28 bg-stone py-20 sm:py-28">
+          <div className="container-lux">
+            <h2 className="headline text-center">Get the highlights.</h2>
+            {p.summary ? <p className="subhead mx-auto mt-5 max-w-[52ch] text-center">{p.summary}</p> : null}
+            {p.highlights?.length ? (
+              <Reveal>
+                <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {p.highlights.map((h) => (
+                    <li key={h.id} className="rounded-[var(--radius-card)] bg-white p-8 text-[21px] font-semibold leading-snug tracking-[-0.02em]">
+                      {h.text}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            ) : null}
           </div>
+        </section>
+      ) : null}
+
+      {p.specs?.length ? (
+        <section id="specs" className="container-lux scroll-mt-28 py-20 sm:py-28">
+          <h2 className="border-b border-line pb-5 text-[32px] font-semibold tracking-[-0.025em] sm:text-[40px]">Tech specs</h2>
+          <dl className="divide-y divide-line">
+            {p.specs.map((s) => (
+              <div key={s.id} className="grid gap-1 py-5 sm:grid-cols-[240px_1fr] sm:gap-8">
+                <dt className="text-[17px] font-semibold">{s.label}</dt>
+                <dd className="text-[17px] text-charcoal">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {p.downloads?.length ? (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {p.downloads.map((d) =>
+                isMedia(d.file) && d.file.url ? (
+                  <a key={d.id} href={d.file.url} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                    <Download className="size-4" strokeWidth={1.6} /> {d.label}
+                  </a>
+                ) : null,
+              )}
+            </div>
+          ) : null}
         </section>
       ) : null}
 
       {p.video ? (
         <section className="container-lux py-20">
-          <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-ink">
+          <div className="relative aspect-video overflow-hidden rounded-[var(--radius-card)] bg-ink">
             <iframe
               className="absolute inset-0 size-full"
               src={`https://www.youtube-nocookie.com/embed/${(p.video.match(/(?:v=|be\/|shorts\/)([\w-]{11})/) ?? [])[1] ?? ""}`}
@@ -191,14 +209,14 @@ export default async function ProductPage({ params }: Args) {
       {related.length ? (
         <section className="container-lux py-16 lg:py-24">
           <div className="flex items-end justify-between gap-6">
-            <h2 className="display text-4xl lg:text-5xl">You may also like</h2>
+            <h2 className="text-[32px] font-semibold tracking-[-0.025em] sm:text-[40px]">You may also like.</h2>
             {cat ? (
-              <Link href={`/products/${cat.slug}`} className="link-lux">
-                All {cat.name.toLowerCase()}
+              <Link href={`/products/${cat.slug}`} className="link-lux shrink-0">
+                All {cat.name.toLowerCase()} <ChevronRight className="size-4" strokeWidth={2} />
               </Link>
             ) : null}
           </div>
-          <div className="mt-12 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.slice(0, 4).map((r) => (
               <ProductCard key={r.id} product={r} settings={settings} categories={categories} />
             ))}

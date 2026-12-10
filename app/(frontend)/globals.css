@@ -1,97 +1,132 @@
 @import "tailwindcss";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
 @import "@fontsource-variable/inter";
 
-/* LACASA design system: quiet luxury. Graphite and warm stone, a brushed-bronze accent. */
+/*
+  LACASA design system: product-first, Apple-like clarity.
+  White canvas, soft grey tiles, near-black type, one blue taken from the LACASA mark.
+  Type is SF Pro where the device has it (Apple), Inter everywhere else.
+*/
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", "Segoe UI", system-ui, sans-serif;
 
-  --color-ink: #0e0e10;
-  --color-graphite: #18181b;
-  --color-charcoal: #26262b;
-  --color-smoke: #6b6b72;
-  --color-mist: #a3a3a9;
-  --color-line: #e4dfd6;
-  --color-stone: #f5f2ec;
-  --color-sand: #ebe5da;
-  --color-paper: #fbfaf7;
-  --color-bronze: #a9844f;
-  --color-bronze-deep: #7a5d33;
-  --color-bronze-light: #d3b98f;
+  --color-ink: #1d1d1f;
+  --color-graphite: #1d1d1f;
+  --color-charcoal: #333336;
+  --color-smoke: #6e6e73;
+  --color-mist: #86868b;
+  --color-line: #d2d2d7;
+  --color-stone: #f5f5f7;
+  --color-sand: #e8e8ed;
+  --color-paper: #ffffff;
+  --color-night: #000000;
+  --color-night-tile: #161617;
+  --color-accent: #0071b0;
+  --color-accent-deep: #00608c;
+  --color-accent-light: #4cb2ec;
   --color-brandblue: #00608c;
   --color-whatsapp: #0e7a40;
 
-  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
-  --radius-card: 1.25rem;
+  --ease-lux: cubic-bezier(0.28, 0.11, 0.32, 1);
+  --radius-card: 1.75rem;
 }
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
   body {
     @apply bg-paper text-ink font-sans;
-    font-feature-settings: "ss01", "cv11";
+    font-size: 17px;
+    line-height: 1.47;
+    letter-spacing: -0.011em;
   }
   ::selection {
-    background: var(--color-bronze-light);
+    background: color-mix(in srgb, var(--color-accent-light) 45%, white);
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-bronze);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
 @utility container-lux {
-  @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8;
 }
+@utility container-wide {
+  @apply mx-auto w-full max-w-[1480px] px-3 sm:px-4;
+}
+/* Small sentence-case label: product family, "New", section context. */
 @utility eyebrow {
-  @apply text-[11px] font-medium uppercase tracking-[0.28em] text-bronze-deep;
+  @apply text-[15px] font-semibold tracking-[-0.01em] text-smoke;
 }
 @utility display {
-  @apply font-display font-normal tracking-[-0.01em] leading-[1.02];
+  @apply font-display font-semibold tracking-[-0.025em] leading-[1.05];
+}
+@utility headline {
+  @apply font-display text-[40px] font-semibold leading-[1.08] tracking-[-0.028em] sm:text-[56px] lg:text-[64px];
+}
+@utility subhead {
+  @apply text-[19px] leading-[1.42] tracking-[-0.012em] text-smoke sm:text-[21px] lg:text-[24px];
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300;
-  transition-timing-function: var(--ease-lux);
+  @apply inline-flex items-center justify-center gap-1.5 rounded-full px-[22px] py-[11px] text-[15px] font-normal tracking-[-0.01em] transition-colors duration-200;
 }
+/* Primary action: filled blue pill. */
 @utility btn-dark {
-  @apply btn bg-ink text-stone hover:bg-charcoal;
+  @apply btn bg-accent text-white hover:bg-accent-deep;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-white hover:bg-accent-deep;
 }
 @utility btn-light {
-  @apply btn bg-stone text-ink hover:bg-white;
+  @apply btn bg-white text-ink hover:bg-stone;
 }
 @utility btn-outline {
-  @apply btn border border-ink/15 text-ink hover:border-ink/40 hover:bg-white;
+  @apply btn text-accent ring-1 ring-inset ring-accent hover:bg-accent hover:text-white;
 }
 @utility btn-outline-light {
-  @apply btn border border-white/25 text-stone hover:border-white/60 hover:bg-white/5;
+  @apply btn text-white ring-1 ring-inset ring-white/70 hover:bg-white hover:text-ink;
 }
-@utility btn-bronze {
-  @apply btn bg-bronze text-white hover:bg-bronze-deep;
+@utility btn-ghost {
+  @apply btn bg-ink/[0.06] text-ink hover:bg-ink/10;
 }
+/* Text link with a chevron, Apple style: "Learn more ›". */
 @utility link-lux {
-  @apply relative inline-flex items-center gap-2 text-sm font-medium;
-  &::after {
-    content: "";
-    @apply absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-500;
-  }
-  &:hover::after {
-    @apply scale-x-100;
-  }
+  @apply inline-flex items-center gap-1 text-[17px] text-accent hover:underline underline-offset-4;
 }
 @utility card-lux {
-  @apply rounded-[var(--radius-card)] bg-white ring-1 ring-line/70;
+  @apply rounded-[var(--radius-card)] bg-white;
+  box-shadow: 0 4px 24px -8px rgb(0 0 0 / 0.08);
+}
+@utility tile {
+  @apply relative overflow-hidden rounded-[var(--radius-card)] bg-stone;
 }
 @utility input-lux {
-  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-mist outline-none transition focus:border-bronze focus:ring-2 focus:ring-bronze/15;
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3.5 text-[17px] text-ink placeholder:text-mist outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15;
+}
+@utility glass {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+@utility glass-dark {
+  background: rgb(22 22 23 / 0.8);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-/* Product photos on white: blend into the stone background. */
+/* Product photos shot on white: blend into the grey tiles. */
 .on-stone img.product-shot {
   mix-blend-mode: multiply;
 }
@@ -100,5 +135,6 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

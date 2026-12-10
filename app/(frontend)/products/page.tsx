@@ -18,25 +18,27 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   const [settings, categories, products] = await Promise.all([getSettings(), getCategories(), getProducts()]);
+  const rank = (p: (typeof products)[number]) => categories.findIndex((c) => c.id === (typeof p.category === "object" ? p.category?.id : p.category));
+  const byCategory = [...products].sort((a, b) => rank(a) - rank(b));
   return (
     <>
-      <PageHero eyebrow="The collection" title="Every LACASA product, in one place." crumbs={[{ name: "Products", path: "/products" }]}>
-        <div className="mt-10 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+      <PageHero title="Products." text="Smart locks, glass touch panels, curtains and sensors. Find the one for your door, wall or window." crumbs={[{ name: "Products", path: "/products" }]}>
+        <nav aria-label="Categories" className="no-scrollbar -mx-5 mt-12 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0">
           {categories.map((c) => {
             const img = mediaUrl(c.image, "card");
             return (
-              <Link key={c.id} href={`/products/${c.slug}`} className="on-stone group flex shrink-0 items-center gap-3 rounded-full bg-stone py-1.5 pl-1.5 pr-5 text-sm transition hover:bg-sand">
-                <span className="relative size-10 overflow-hidden rounded-full bg-white">
-                  {img ? <Image src={img} alt="" fill sizes="40px" className="product-shot object-contain p-1" /> : null}
+              <Link key={c.id} href={`/products/${c.slug}`} className="group flex w-[112px] shrink-0 flex-col items-center text-center">
+                <span className="relative block size-[88px]">
+                  {img ? <Image src={img} alt="" fill sizes="88px" className="object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" /> : null}
                 </span>
-                {c.name}
+                <span className="mt-2 text-[14px] font-semibold leading-tight text-ink/90 group-hover:text-accent">{c.name}</span>
               </Link>
             );
           })}
-        </div>
+        </nav>
       </PageHero>
       <section className="container-lux pb-10">
-        <ProductGrid items={toGridItems(products, settings, categories)} filters compare />
+        <ProductGrid items={toGridItems(byCategory, settings, categories)} filters compare />
       </section>
       <CtaBand settings={settings} title="Not sure which one is right?" text="Send us a photo of your door or tell us about your room. We'll recommend the right product and share the best price." />
     </>
