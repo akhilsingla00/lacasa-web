@@ -7,7 +7,7 @@ import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { sendWithBrevo } from "@/lib/brevo";
 import { siteUrl } from "@/lib/contact";
 
-const KIND_LABEL = { quote: "Quote request", contact: "Contact form", partner: "Partner application" } as const;
+const KIND_LABEL = { quote: "Quote request", contact: "Contact form", partner: "Partner application", visit: "Home visit booking", warranty: "Warranty registration" } as const;
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -50,6 +50,11 @@ export async function submitEnquiry(input: EnquiryInput): Promise<EnquiryResult>
         company: data.company,
         message: data.message,
         items: (data.items ?? []).map((i) => ({ product: found.includes(i.id) ? i.id : undefined, name: i.name, qty: i.qty })),
+        preferredDate: data.preferredDate,
+        timeSlot: data.timeSlot,
+        address: data.address,
+        productModel: data.productModel,
+        invoiceNo: data.invoiceNo,
         sourcePage: data.sourcePage,
         utm: data.utm,
       },
@@ -71,6 +76,11 @@ export async function submitEnquiry(input: EnquiryInput): Promise<EnquiryResult>
       ["Customer type", data.customerType],
       ["Company", data.company],
       ["Message", data.message],
+      [data.kind === "warranty" ? "Purchase date" : "Preferred date", data.preferredDate],
+      ["Preferred time", data.timeSlot],
+      ["Address", data.address],
+      ["Product", data.productModel],
+      ["Invoice no.", data.invoiceNo],
       ["Page", data.sourcePage],
     ];
     const items = (data.items ?? []).map((i) => `<li>${esc(i.qty)} × ${esc(i.name)}</li>`).join("");

@@ -36,7 +36,10 @@ type Menu = { key: string; title: string; label: string; href: string; primary: 
 const EASE = [0.28, 0.11, 0.32, 1] as const;
 
 const HELP: NavLink[] = [
-  { name: "Book a home visit", href: "/quote" },
+  { name: "Find the right lock", href: "/lock-finder" },
+  { name: "Plan your smart home", href: "/planner" },
+  { name: "Compare products", href: "/compare" },
+  { name: "Book a home visit", href: "/book-visit" },
   { name: "Installation & support", href: "/support" },
   { name: "For builders & installers", href: "/partners" },
   { name: "Our projects", href: "/projects" },

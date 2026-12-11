@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ChevronRight, Download, Phone } from "lucide-react";
+import { CalendarCheck, ChevronRight, Download, Phone, ShieldCheck, Truck } from "lucide-react";
 import type { Product } from "@/payload-types";
 import { categorySlugOf, getCategories, getPayloadClient, getProduct, getProducts, getSettings } from "@/lib/cms/queries";
 import { isMedia, mediaAlt, mediaUrl } from "@/lib/media";
@@ -20,6 +20,9 @@ import { Faqs } from "@/components/Faqs";
 import { JsonLd } from "@/components/JsonLd";
 import { Reveal } from "@/components/Reveal";
 import { CtaBand } from "@/components/CtaBand";
+import { CompareToggle } from "@/components/compare/CompareToggle";
+import { ShareButton } from "@/components/ShareButton";
+import { RecentlyViewed, RecordView } from "@/components/RecentlyViewed";
 
 export const revalidate = 300;
 
@@ -116,12 +119,27 @@ export default async function ProductPage({ params }: Args) {
             </a>
             <AddToQuote variant="button" className="w-full !py-3.5" item={quoteItem} />
           </div>
-          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-smoke">
+          <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-smoke">
             <a href={telUrl(settings.phone)} className="inline-flex items-center gap-1.5 text-accent hover:underline">
               <Phone className="size-3.5" strokeWidth={1.8} /> Call {settings.phone}
             </a>
-            <span>Installation available across India.</span>
+            <CompareLink slug={p.slug} name={p.name} />
+            <ShareButton title={p.name} text={p.tagline ?? undefined} />
           </p>
+
+          <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl bg-line text-[13px] sm:grid-cols-3">
+            <li className="flex items-center gap-2.5 bg-stone px-4 py-3.5">
+              <Truck className="size-4 shrink-0 text-ink" strokeWidth={1.5} /> Delivery & installation across India
+            </li>
+            <li className="flex items-center gap-2.5 bg-stone px-4 py-3.5">
+              <ShieldCheck className="size-4 shrink-0 text-ink" strokeWidth={1.5} /> Warranty & after-sales support
+            </li>
+            <li className="bg-stone">
+              <Link href="/book-visit" className="flex h-full items-center gap-2.5 px-4 py-3.5 text-accent hover:underline">
+                <CalendarCheck className="size-4 shrink-0" strokeWidth={1.5} /> Book a free home visit
+              </Link>
+            </li>
+          </ul>
 
           {p.unlockMethods?.length ? (
             <div className="mt-8 border-t border-line pt-6">
@@ -224,8 +242,15 @@ export default async function ProductPage({ params }: Args) {
         </section>
       ) : null}
 
+      <RecordView slug={p.slug} />
+      <RecentlyViewed exclude={p.slug} className="pb-16 lg:pb-24" />
+
       <CtaBand settings={settings} />
       <JsonLd data={productJsonLd(p, settings, path)} />
     </>
   );
+}
+
+function CompareLink({ slug, name }: { slug: string; name: string }) {
+  return <CompareToggle slug={slug} name={name} className="!bg-transparent !px-0 !py-0 !text-[14px] !font-normal !text-accent !ring-0 hover:underline aria-pressed:!text-ink" />;
 }

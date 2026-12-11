@@ -7,7 +7,11 @@ import { CUSTOMER_TYPES } from "@/lib/catalog";
 import type { EnquiryInput } from "@/lib/enquiry";
 
 type Props = {
-  kind: "quote" | "contact" | "partner";
+  kind: "quote" | "contact" | "partner" | "visit" | "warranty";
+  /** Extra fields shown before the message (used by the visit and warranty forms). */
+  extra?: React.ReactNode;
+  messageLabel?: string;
+  messagePlaceholder?: string;
   items?: { id: string; name: string; qty: number }[];
   submitLabel?: string;
   defaultCustomerType?: string;
@@ -15,7 +19,7 @@ type Props = {
   companyField?: boolean;
 };
 
-export function EnquiryForm({ kind, items, submitLabel = "Send enquiry", defaultCustomerType, onSent, companyField = false }: Props) {
+export function EnquiryForm({ kind, items, submitLabel = "Send enquiry", defaultCustomerType, onSent, companyField = false, extra, messageLabel, messagePlaceholder }: Props) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<{ msg: string; field?: string } | null>(null);
   const [sent, setSent] = useState(false);
@@ -25,7 +29,7 @@ export function EnquiryForm({ kind, items, submitLabel = "Send enquiry", default
       <div className="rounded-[var(--radius-card)] bg-stone p-8 text-center">
         <CheckCircle2 className="mx-auto size-10 text-accent" strokeWidth={1.3} />
         <h3 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.02em]">Thank you.</h3>
-        <p className="mx-auto mt-3 max-w-sm text-smoke">We&apos;ve received your {kind === "partner" ? "application" : "enquiry"}. Our team will call or WhatsApp you shortly, usually within a few working hours.</p>
+        <p className="mx-auto mt-3 max-w-sm text-smoke">We&apos;ve received your {kind === "partner" ? "application" : kind === "visit" ? "booking request" : kind === "warranty" ? "warranty registration" : "enquiry"}. Our team will call or WhatsApp you shortly, usually within a few working hours.</p>
       </div>
     );
   }
@@ -45,6 +49,11 @@ export function EnquiryForm({ kind, items, submitLabel = "Send enquiry", default
       customerType: (get("customerType") || undefined) as EnquiryInput["customerType"],
       company: get("company"),
       message: get("message"),
+      preferredDate: get("preferredDate"),
+      timeSlot: get("timeSlot"),
+      address: get("address"),
+      productModel: get("productModel"),
+      invoiceNo: get("invoiceNo"),
       items,
       sourcePage: window.location.pathname,
       utm: utm || undefined,
@@ -102,9 +111,10 @@ export function EnquiryForm({ kind, items, submitLabel = "Send enquiry", default
       ) : (
         <div className="hidden sm:block" />
       )}
+      {extra}
       <label className="grid gap-1.5 text-sm sm:col-span-2">
-        <span className="text-smoke">{kind === "partner" ? "Tell us about your business" : "Message"}</span>
-        <textarea name="message" rows={4} className="input-lux resize-y" placeholder={kind === "quote" ? "Number of doors, door type, installation needed, timeline…" : ""} />
+        <span className="text-smoke">{messageLabel ?? (kind === "partner" ? "Tell us about your business" : "Message")}</span>
+        <textarea name="message" rows={4} className="input-lux resize-y" placeholder={messagePlaceholder ?? (kind === "quote" ? "Number of doors, door type, installation needed, timeline…" : "")} />
       </label>
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       {error ? <p className="text-sm text-red-600 sm:col-span-2" role="alert">{error.msg}</p> : null}

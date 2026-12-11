@@ -7,6 +7,8 @@ import { Footer } from "@/components/Footer";
 import { ContactBar } from "@/components/ContactBar";
 import { Analytics } from "@/components/Analytics";
 import { JsonLd } from "@/components/JsonLd";
+import { CatalogProvider, type MiniProduct } from "@/components/CatalogContext";
+import { CompareTray } from "@/components/compare/CompareTray";
 import { getCategories, getProducts, getSettings, getSolutions, productPath } from "@/lib/cms/queries";
 import { mediaUrl } from "@/lib/media";
 import { siteUrl } from "@/lib/contact";
@@ -48,18 +50,30 @@ export default async function FrontendLayout({ children }: { children: React.Rea
     };
   });
 
+  const mini: MiniProduct[] = products.map((p, i) => ({
+    slug: p.slug,
+    name: p.name,
+    model: p.model,
+    image: searchItems[i].image,
+    href: searchItems[i].href,
+    category: searchItems[i].category,
+  }));
+
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <body className="min-h-dvh antialiased" suppressHydrationWarning>
         <Analytics gaId={settings.gaId} pixelId={settings.metaPixelId} />
         <JsonLd data={organizationJsonLd(settings)} />
         <QuoteProvider>
+          <CatalogProvider products={mini}>
           <MotionPrefs>
             <Header categories={navCategories} solutions={navSolutions} searchItems={searchItems} phone={settings.phone} announcement={settings.announcement} />
             <main id="main" className="pb-16 md:pb-0">{children}</main>
             <Footer settings={settings} categories={categories} solutions={solutions} />
             <ContactBar whatsapp={settings.whatsapp} phone={settings.phone} />
+            <CompareTray />
           </MotionPrefs>
+          </CatalogProvider>
         </QuoteProvider>
       </body>
     </html>

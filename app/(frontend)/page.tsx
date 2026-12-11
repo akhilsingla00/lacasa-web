@@ -1,14 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, ChevronRight, MessageCircle, Mic, Star, Truck, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarCheck, ChevronRight, GitCompareArrows, LayoutGrid, MessageCircle, Mic, ScanFace, Star, Truck, Users } from "lucide-react";
 import type { Category, Product } from "@/payload-types";
-import { getCategories, getHome, getProducts, getReviews, getSettings, getSolutions, productPath } from "@/lib/cms/queries";
+import { getCategories, getHome, getProducts, getProjects, getReviews, getSettings, getSolutions, productPath } from "@/lib/cms/queries";
 import { mediaAlt, mediaUrl } from "@/lib/media";
 import { whatsappUrl } from "@/lib/contact";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { SectionHead } from "@/components/SectionHead";
-import { HeroShowcase } from "@/components/home/HeroShowcase";
+import { HeroStage } from "@/components/home/HeroStage";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { unlockLabel } from "@/lib/catalog";
 import { CtaBand } from "@/components/CtaBand";
 import { Stars } from "@/components/Stars";
 
@@ -42,7 +44,7 @@ function TileLinks({ learn, enquire, dark }: { learn: string; enquire: string; d
 }
 
 export default async function HomePage() {
-  const [home, settings, categories, products, solutions, reviews] = await Promise.all([getHome(), getSettings(), getCategories(), getProducts(), getSolutions(), getReviews()]);
+  const [home, settings, categories, products, solutions, reviews, projects] = await Promise.all([getHome(), getSettings(), getCategories(), getProducts(), getSolutions(), getReviews(), getProjects()]);
 
   const spotlight = (typeof home.spotlight === "object" ? home.spotlight : null) ?? products.find((p) => p.model === "LC820");
   const elite = products.find((p) => p.slug === "elite-series-touch-panel");
@@ -83,24 +85,84 @@ export default async function HomePage() {
 
   const spotImg = spotlight?.images?.[0]?.image;
   const spotHref = spotlight ? productPath(spotlight, categories) : "/products";
+  // The four headline features of the flagship, in order of wow.
+  const ORDER = ["face", "video-call", "camera", "fingerprint", "wifi-app", "remote", "rfid", "pin"];
+  const features = ORDER.filter((m) => spotlight?.unlockMethods?.includes(m as never))
+    .slice(0, 4)
+    .map((m) => ({ method: m, label: unlockLabel(m) }));
+  const trust = [
+    { icon: Star, title: `${rating} on Google`, text: `${settings.googleReviewCount ?? ""} reviews`.trim() },
+    { icon: Truck, title: "Installation across India", text: "Delivery and setup support" },
+    { icon: CalendarCheck, title: "Free home visit", text: "Measure, demo and quote" },
+    { icon: MessageCircle, title: "Real people on WhatsApp", text: "Prices, photos and help" },
+  ];
 
   return (
     <>
-      {/* Hero: the flagship lock */}
-      <section className="overflow-hidden bg-white pb-6 pt-12 text-center sm:pt-16">
-        <HeroShowcase image={mediaUrl(spotImg, "large")} alt={mediaAlt(spotImg, spotlight?.name ?? "LACASA smart lock")}>
-          <h1 className="font-display text-[48px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[72px] lg:text-[88px]">{spotlight?.model ?? "LACASA"}</h1>
-          <p className="mt-2 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">{home.spotlightTitle ?? "It knows your face."}</p>
-          <p className="subhead mt-3 max-w-[48ch]">{spotlight?.tagline ?? home.heroText}</p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <a href={enquire(spotlight)} target="_blank" rel="noopener noreferrer" className="btn-dark">
-              Enquire on WhatsApp
-            </a>
-            <Link href={spotHref} className="btn-outline">
-              Learn more
-            </Link>
-          </div>
-        </HeroShowcase>
+      {/* Hero: the flagship on a dark stage */}
+      <HeroStage image={mediaUrl(spotImg, "large")} alt={mediaAlt(spotImg, spotlight?.name ?? "LACASA smart lock")} features={features}>
+        {spotlight?.badge ? <p className="text-[15px] font-semibold text-accent-light">{spotlight.badge}</p> : null}
+        <h1 className="mt-1 bg-gradient-to-b from-white to-white/60 bg-clip-text font-display text-[56px] font-semibold leading-[1] tracking-[-0.04em] text-transparent sm:text-[88px] lg:text-[112px]">
+          {spotlight?.model ?? "LACASA"}
+        </h1>
+        <p className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[36px]">{home.spotlightTitle ?? "It knows your face."}</p>
+        <p className="mx-auto mt-3 max-w-[46ch] text-[17px] leading-snug text-white/65 sm:text-[21px]">{spotlight?.tagline ?? home.heroText}</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href={enquire(spotlight)} target="_blank" rel="noopener noreferrer" className="btn-light">
+            Enquire on WhatsApp
+          </a>
+          <Link href={spotHref} className="btn-outline-light">
+            Explore {spotlight?.model ?? "products"} <ChevronRight className="size-4" strokeWidth={2} />
+          </Link>
+        </div>
+      </HeroStage>
+
+      {/* Trust strip */}
+      <section className="border-b border-line bg-white">
+        <ul className="container-lux grid grid-cols-2 gap-y-6 py-7 lg:grid-cols-4">
+          {trust.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-center gap-3.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-stone">
+                <Icon className="size-[18px] text-ink" strokeWidth={1.5} />
+              </span>
+              <span className="leading-tight">
+                <span className="block text-[15px] font-semibold">{title}</span>
+                {text ? <span className="block text-[13px] text-smoke">{text}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Shop by category: Apple Store-style shelf */}
+      <section className="pb-6 pt-12 sm:pt-16">
+        <div className="container-lux flex items-end justify-between gap-6">
+          <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">
+            Shop by category. <span className="text-smoke">Every room, one brand.</span>
+          </h2>
+          <Link href="/products" className="link-lux hidden shrink-0 sm:inline-flex">
+            All products <ChevronRight className="size-4" strokeWidth={2} />
+          </Link>
+        </div>
+        <ul className="no-scrollbar mt-8 flex snap-x gap-4 overflow-x-auto scroll-px-5 px-5 pb-4 sm:scroll-px-8 sm:px-8 xl:px-[calc((100vw-1180px)/2+2rem)]">
+          {categories.map((c) => {
+            const img = c.image ?? firstOf(c)?.images?.[0]?.image;
+            const n = products.filter((p) => catIdOf(p) === c.id).length;
+            return (
+              <li key={c.id} className="w-[150px] shrink-0 snap-start sm:w-[168px]">
+                <Link href={`/products/${c.slug}`} className="group block text-center">
+                  <span className="relative block aspect-square overflow-hidden rounded-[22px] bg-stone transition-colors group-hover:bg-sand">
+                    {mediaUrl(img, "card") ? (
+                      <Image src={mediaUrl(img, "card")!} alt="" fill sizes="168px" className="object-contain p-4 mix-blend-multiply transition-transform duration-500 ease-[var(--ease-lux)] group-hover:scale-[1.06]" />
+                    ) : null}
+                  </span>
+                  <span className="mt-3 block text-[15px] font-semibold leading-tight">{c.name}</span>
+                  <span className="block text-[13px] text-smoke">{n} {n === 1 ? "product" : "products"}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       {/* Elite Series: full-width black tile */}
@@ -150,6 +212,41 @@ export default async function HomePage() {
         })}
       </section>
 
+      {/* Tools: help people choose */}
+      <section className="container-wide mt-3 grid gap-3 lg:grid-cols-3">
+        <Link href="/lock-finder" className="group relative flex min-h-[340px] flex-col overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[#eaf4fb] to-stone p-8 sm:p-10 lg:col-span-2">
+          <ScanFace className="size-9 text-accent" strokeWidth={1.2} />
+          <p className="mt-auto pt-10 text-[15px] font-semibold text-accent">Lock finder</p>
+          <h2 className="mt-1 max-w-[18ch] text-[32px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-[44px]">Not sure which lock? Answer four questions.</h2>
+          <span className="mt-6 inline-flex items-center gap-2 text-[17px] text-accent">
+            Find my lock <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={1.8} />
+          </span>
+          {locks[0] ? (
+            <div className="pointer-events-none absolute -right-6 bottom-0 top-8 hidden w-[42%] sm:block">
+              <Image src={mediaUrl(locks[0].images?.[0]?.image, "large") ?? ""} alt="" fill sizes="400px" className="object-contain object-right-bottom mix-blend-multiply transition-transform duration-700 ease-[var(--ease-lux)] group-hover:-translate-y-2" />
+            </div>
+          ) : null}
+        </Link>
+        <div className="grid gap-3">
+          <Link href="/planner" className="group flex flex-col rounded-[var(--radius-card)] bg-night-tile p-8 text-white">
+            <LayoutGrid className="size-7 text-accent-light" strokeWidth={1.3} />
+            <h2 className="mt-8 text-[24px] font-semibold leading-tight tracking-[-0.02em]">Plan your smart home</h2>
+            <p className="mt-1 text-[15px] text-white/60">Room by room, with a live estimate.</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] text-accent-light">
+              Start planning <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={1.8} />
+            </span>
+          </Link>
+          <Link href="/book-visit" className="group flex flex-col rounded-[var(--radius-card)] bg-stone p-8">
+            <CalendarCheck className="size-7 text-accent" strokeWidth={1.3} />
+            <h2 className="mt-8 text-[24px] font-semibold leading-tight tracking-[-0.02em]">Book a free home visit</h2>
+            <p className="mt-1 text-[15px] text-smoke">See it in person. Get an exact quote.</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] text-accent">
+              Choose a time <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={1.8} />
+            </span>
+          </Link>
+        </div>
+      </section>
+
       {/* Lock line-up */}
       {locks.length ? (
         <section className="mt-3 bg-stone py-20 sm:py-28">
@@ -163,6 +260,9 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+          <p className="container-lux mt-6 flex items-center justify-center gap-2 text-[15px] text-smoke">
+            <GitCompareArrows className="size-4" strokeWidth={1.6} /> Tap “Compare” on any two locks to see them side by side.
+          </p>
         </section>
       ) : null}
 
@@ -200,6 +300,31 @@ export default async function HomePage() {
         </section>
       ) : null}
 
+      {/* Projects */}
+      {projects.length ? (
+        <section className="pb-20 sm:pb-28">
+          <div className="container-lux">
+            <SectionHead title="Homes we've made smarter." text="Recent LACASA installations across homes, villas and hotels." href="/projects" linkText="See all projects" />
+          </div>
+          <ul className="no-scrollbar mt-12 flex snap-x gap-3 overflow-x-auto scroll-px-5 px-5 pb-4 sm:px-8 xl:px-[calc((100vw-1180px)/2+2rem)]">
+            {projects.slice(0, 8).map((pr) => {
+              const img = mediaUrl(pr.image, "large");
+              return (
+                <li key={pr.id} className="w-[300px] shrink-0 snap-start sm:w-[420px]">
+                  <Link href="/projects" className="group relative block aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-stone">
+                    {img ? <Image src={img} alt={mediaAlt(pr.image, pr.title)} fill sizes="420px" className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-105" /> : null}
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white">
+                      <span className="block text-[17px] font-semibold">{pr.title}</span>
+                      {pr.location ? <span className="block text-[13px] text-white/75">{pr.location}</span> : null}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
       {/* Reviews */}
       {reviews.length ? (
         <section className="py-20 sm:py-28">
@@ -220,6 +345,8 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+
+      <RecentlyViewed className="pb-20" title="Pick up where you left off." />
 
       <CtaBand settings={settings} />
     </>
