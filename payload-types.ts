@@ -501,7 +501,7 @@ export interface Review {
 export interface Enquiry {
   id: string;
   status?: ('new' | 'contacted' | 'quoted' | 'won' | 'lost') | null;
-  kind?: ('quote' | 'contact' | 'partner' | 'whatsapp' | 'call') | null;
+  kind?: ('quote' | 'contact' | 'partner' | 'visit' | 'warranty' | 'whatsapp' | 'call') | null;
   name?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -509,6 +509,26 @@ export interface Enquiry {
   customerType?: ('homeowner' | 'builder' | 'architect' | 'installer' | 'dealer' | 'hotel' | 'other') | null;
   company?: string | null;
   message?: string | null;
+  /**
+   * Visit: preferred date. Warranty: purchase date.
+   */
+  preferredDate?: string | null;
+  /**
+   * Visit: preferred time.
+   */
+  timeSlot?: string | null;
+  /**
+   * Visit address / area.
+   */
+  address?: string | null;
+  /**
+   * Warranty: model bought.
+   */
+  productModel?: string | null;
+  /**
+   * Warranty: invoice or order number.
+   */
+  invoiceNo?: string | null;
   items?:
     | {
         product?: (string | null) | Product;
@@ -879,6 +899,11 @@ export interface EnquiriesSelect<T extends boolean = true> {
   customerType?: T;
   company?: T;
   message?: T;
+  preferredDate?: T;
+  timeSlot?: T;
+  address?: T;
+  productModel?: T;
+  invoiceNo?: T;
   items?:
     | T
     | {

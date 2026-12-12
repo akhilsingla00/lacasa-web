@@ -30,7 +30,12 @@ export function Footer({ settings, categories, solutions }: { settings: SiteSett
     {
       title: "Help",
       links: [
+        { label: "Find the right lock", href: "/lock-finder" },
+        { label: "Smart home planner", href: "/planner" },
+        { label: "Compare products", href: "/compare" },
+        { label: "Book a home visit", href: "/book-visit" },
         { label: "Installation & support", href: "/support" },
+        { label: "Register warranty", href: "/support#register" },
         { label: "Request a quote", href: "/quote" },
         { label: "Chat on WhatsApp", href: whatsappUrl(settings.whatsapp, "Hi LACASA, I need some help."), external: true },
         { label: "Contact us", href: "/contact" },

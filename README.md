@@ -20,9 +20,13 @@ Log in at **lacasaautomation.com/admin**. Changes go live a few seconds after **
 | Change the home page headline, hero photo, flagship product | **Content → Home page**. |
 | Add installation photos | **Content → Projects**. |
 | Show Google reviews | **Content → Reviews**: copy real reviews from your Google Business Profile and tick **Show on website**. |
+| See home visit bookings and warranty registrations | **Inbox → Enquiries**: filter by **Kind** (“Home visit / demo booking”, “Warranty registration”). The preferred date, time, address, model and invoice number are in the details section. |
+| Change what the lock finder or smart home planner suggests | They read the catalog: a lock's **Unlock methods**, **Door types**, **Connectivity** and **Price** decide its match; the planner uses each category's products. Keep those fields filled in. |
 | Add the catalog PDF download | **Settings → Site settings → Company → Catalog**. |
 | Add Google Analytics / Meta Pixel | **Settings → Site settings → Company**. |
 | Add another admin | **Settings → Admin users**. |
+
+**Tools for visitors:** `/lock-finder` (4-question lock quiz), `/planner` (room-by-room smart home estimate), `/compare` (up to 4 products side by side, shareable link), `/book-visit` (home visit booking) and warranty registration on `/support`. Visitors' compare picks and recently viewed products are kept in their own browser.
 
 Old WordPress links (`/product/...`, `/product-category/...`, `/shop`, `/cart`) redirect to the new pages. Add more in `lib/redirects.ts`.
 

@@ -23,6 +23,8 @@ export const Enquiries: CollectionConfig = {
         { label: "Quote request", value: "quote" },
         { label: "Contact form", value: "contact" },
         { label: "Dealer / installer application", value: "partner" },
+        { label: "Home visit / demo booking", value: "visit" },
+        { label: "Warranty registration", value: "warranty" },
         { label: "WhatsApp tap", value: "whatsapp" },
         { label: "Call tap", value: "call" },
       ] },
@@ -40,6 +42,22 @@ export const Enquiries: CollectionConfig = {
       { name: "company", type: "text", admin: { width: "50%" } },
     ] },
     { name: "message", type: "textarea" },
+    {
+      type: "collapsible",
+      label: "Visit or warranty details",
+      admin: { initCollapsed: false, condition: (data) => data?.kind === "visit" || data?.kind === "warranty" },
+      fields: [
+        { type: "row", fields: [
+          { name: "preferredDate", type: "text", admin: { width: "50%", description: "Visit: preferred date. Warranty: purchase date." } },
+          { name: "timeSlot", type: "text", admin: { width: "50%", description: "Visit: preferred time." } },
+        ] },
+        { name: "address", type: "textarea", admin: { description: "Visit address / area." } },
+        { type: "row", fields: [
+          { name: "productModel", type: "text", admin: { width: "50%", description: "Warranty: model bought." } },
+          { name: "invoiceNo", type: "text", admin: { width: "50%", description: "Warranty: invoice or order number." } },
+        ] },
+      ],
+    },
     {
       name: "items",
       type: "array",

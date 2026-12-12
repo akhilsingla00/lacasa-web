@@ -1,9 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { GitCompareArrows, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DOOR_TYPES, UNLOCK_METHODS, unlockLabel } from "@/lib/catalog";
+import { DOOR_TYPES, UNLOCK_METHODS } from "@/lib/catalog";
 
 export type GridItem = {
   id: string;
@@ -30,14 +30,12 @@ const SORTS = [
   { value: "price-desc", label: "Price: high to low" },
 ];
 
-/** Product grid with filters (for locks) and side-by-side compare. */
-export function ProductGrid({ items, filters = false, compare = false }: { items: GridItem[]; filters?: boolean; compare?: boolean }) {
+/** Product grid with filters (for locks). Compare is on every product card (see CompareToggle). */
+export function ProductGrid({ items, filters = false }: { items: GridItem[]; filters?: boolean; compare?: boolean }) {
   const [unlock, setUnlock] = useState<string[]>([]);
   const [doors, setDoors] = useState<string[]>([]);
   const [conn, setConn] = useState<string>("");
   const [sort, setSort] = useState("featured");
-  const [picked, setPicked] = useState<string[]>([]);
-  const [showCompare, setShowCompare] = useState(false);
   const [panel, setPanel] = useState(false);
 
   const availableUnlock = UNLOCK_METHODS.filter((m) => items.some((i) => i.unlock.includes(m.value)));
@@ -62,8 +60,6 @@ export function ProductGrid({ items, filters = false, compare = false }: { items
   const chip = (on: boolean) =>
     `rounded-full px-4 py-2 text-[14px] ring-1 ring-inset transition ${on ? "bg-ink text-white ring-ink" : "bg-white text-charcoal ring-line hover:ring-ink/40"}`;
 
-  const comparing = items.filter((i) => picked.includes(i.id));
-  const specLabels = Array.from(new Set(comparing.flatMap((c) => c.specs.map((s) => s.label))));
 
   return (
     <div>
@@ -135,104 +131,12 @@ export function ProductGrid({ items, filters = false, compare = false }: { items
           {shown.map((i) => (
             <motion.li key={i.id} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
               {i.card}
-              {compare ? (
-                <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 text-[14px] text-smoke">
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-[#0071b0]"
-                    checked={picked.includes(i.id)}
-                    disabled={!picked.includes(i.id) && picked.length >= 3}
-                    onChange={() => toggle(picked, setPicked, i.id)}
-                  />
-                  Compare
-                </label>
-              ) : null}
             </motion.li>
           ))}
         </AnimatePresence>
       </motion.ul>
       {!shown.length ? <p className="py-20 text-center text-smoke">No products match these filters.</p> : null}
 
-      <AnimatePresence>
-        {picked.length ? (
-          <motion.div
-            initial={{ y: 80, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-full glass-dark py-2 pl-5 pr-2 text-[14px] text-white shadow-2xl md:bottom-24"
-          >
-            <span className="truncate">{picked.length} of 3 selected</span>
-            <span className="flex gap-2">
-              <button type="button" onClick={() => setPicked([])} className="rounded-full px-3 py-2 text-white/70 hover:text-white">
-                Clear
-              </button>
-              <button type="button" disabled={picked.length < 2} onClick={() => setShowCompare(true)} className="btn-light !py-2 disabled:opacity-40">
-                <GitCompareArrows className="size-4" strokeWidth={1.5} /> Compare
-              </button>
-            </span>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showCompare ? (
-          <motion.div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowCompare(false)}>
-            <motion.div
-              role="dialog"
-              aria-label="Compare products"
-              className="max-h-[88vh] w-full max-w-5xl overflow-auto rounded-t-[28px] bg-white p-6 sm:rounded-[28px] sm:p-10"
-              initial={{ y: 40 }}
-              animate={{ y: 0 }}
-              exit={{ y: 40 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="text-[32px] font-semibold tracking-[-0.025em]">Compare</h2>
-                <button type="button" onClick={() => setShowCompare(false)} className="grid size-10 place-items-center rounded-full hover:bg-stone" aria-label="Close">
-                  <X className="size-5" />
-                </button>
-              </div>
-              <div className="mt-8 overflow-x-auto">
-                <table className="w-full min-w-[560px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line">
-                      <th className="w-40 py-3" />
-                      {comparing.map((c) => (
-                        <th key={c.id} className="py-3 pr-4 font-medium">
-                          <span className="eyebrow block">{c.model}</span>
-                          {c.name}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {specLabels.map((label) => (
-                      <tr key={label}>
-                        <th className="py-3 pr-4 font-normal text-smoke">{label}</th>
-                        {comparing.map((c) => (
-                          <td key={c.id} className="py-3 pr-4">{c.specs.find((s) => s.label === label)?.value ?? "—"}</td>
-                        ))}
-                      </tr>
-                    ))}
-                    <tr>
-                      <th className="py-3 pr-4 align-top font-normal text-smoke">Unlock with</th>
-                      {comparing.map((c) => (
-                        <td key={c.id} className="py-3 pr-4 align-top">
-                          <ul className="space-y-1">
-                            {c.unlock.map((u) => (
-                              <li key={u}>{unlockLabel(u)}</li>
-                            ))}
-                          </ul>
-                        </td>
-                      ))}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </div>
   );
 }

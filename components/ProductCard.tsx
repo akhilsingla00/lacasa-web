@@ -8,6 +8,7 @@ import { formatINR } from "@/lib/catalog";
 import { productPath } from "@/lib/cms/queries";
 import { UnlockIcons } from "./UnlockIcons";
 import { AddToQuote } from "./AddToQuote";
+import { CompareToggle } from "./compare/CompareToggle";
 
 export function ProductCard({
   product,
@@ -32,6 +33,9 @@ export function ProductCard({
         tone === "white" ? "bg-white" : "bg-stone"
       }`}
     >
+      <div className="absolute left-4 top-4 z-10 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:has-[[aria-pressed=true]]:opacity-100">
+        <CompareToggle slug={product.slug} name={product.name} />
+      </div>
       <div className="absolute right-4 top-4 z-10">
         <AddToQuote item={{ id: String(product.id), slug: product.slug, name: product.name, model: product.model, image: src, href }} />
       </div>
@@ -60,7 +64,10 @@ export function ProductCard({
           <UnlockIcons methods={product.unlockMethods} limit={5} />
         </div>
         <div className="mt-auto pt-5">
-          <p className="text-[15px] text-ink">{price.show && price.price ? `${formatINR(price.price)}` : "Price on request"}</p>
+          <p className="text-[15px] text-ink">
+            {price.show && price.price ? formatINR(price.price) : "Price on request"}
+            {price.show && price.mrp ? <s className="ml-2 text-[13px] text-mist">{formatINR(price.mrp)}</s> : null}
+          </p>
           <span className="link-lux mt-2 !text-[15px]">
             Learn more <ChevronRight className="size-3.5" strokeWidth={2.2} />
           </span>
