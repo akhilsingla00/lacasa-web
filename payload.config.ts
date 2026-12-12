@@ -6,7 +6,7 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import sharp from "sharp";
 import { cloudinaryStorage } from "./lib/storage/cloudinary";
 import { brevoAdapter } from "./lib/brevo";
-import { autoSeed } from "./lib/seed/run";
+import { autoSeed, restoreSeedMedia } from "./lib/seed/run";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -60,6 +60,8 @@ export default buildConfig({
     await Promise.allSettled(models.map((m) => m.createIndexes()));
     // First start on an empty database: load the starting catalog from seed-assets/.
     await autoSeed(payload);
+    // After a redeploy: put back starting-catalog photos that were on the old app folder.
+    await restoreSeedMedia(payload);
   },
   plugins: [
     // Uploads go to Cloudinary once CLOUDINARY_URL is set; until then they're saved locally (development only).

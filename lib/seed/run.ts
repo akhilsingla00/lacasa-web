@@ -152,3 +152,45 @@ export async function autoSeed(payload: Payload) {
     payload.logger.error({ err }, "Auto-seed failed");
   }
 }
+
+/**
+ * Hostinger replaces the app folder on every deploy, so photos saved on its disk (media/) disappear
+ * while the database still points at them. On start, put back any starting-catalog photo that is
+ * missing, with its resized copies. Does nothing once Cloudinary is set up (files live there).
+ * Photos uploaded later in the admin can't be restored this way: set up Cloudinary to keep those.
+ */
+export async function restoreSeedMedia(payload: Payload) {
+  if (process.env.CLOUDINARY_URL || process.env.NEXT_PHASE === "phase-production-build") return;
+  const fs = await import("fs/promises");
+  const exists = (p: string) => fs.access(p).then(() => true, () => false);
+  const ASSETS = path.resolve(process.cwd(), "seed-assets");
+  const staticDir = path.resolve(process.cwd(), "media");
+  const sharp = (await import("sharp")).default;
+  const widths: Record<string, number> = { card: 800, large: 1600 };
+  try {
+    const { docs } = await payload.find({ collection: "media", limit: 1000, depth: 0, pagination: false });
+    let restored = 0;
+    for (const d of docs) {
+      if (!d.filename) continue;
+      const src = path.join(ASSETS, d.filename);
+      if (!(await exists(src))) continue;
+      await fs.mkdir(staticDir, { recursive: true });
+      const target = path.join(staticDir, d.filename);
+      if (!(await exists(target))) {
+        await fs.copyFile(src, target);
+        restored++;
+      }
+      for (const [name, size] of Object.entries(d.sizes ?? {})) {
+        const file = (size as { filename?: string | null } | undefined)?.filename;
+        if (!file || !widths[name]) continue;
+        const out = path.join(staticDir, file);
+        if (await exists(out)) continue;
+        await sharp(src).resize({ width: widths[name], withoutEnlargement: true }).toFile(out);
+        restored++;
+      }
+    }
+    if (restored) payload.logger.info(`Restored ${restored} catalog photo files after deploy.`);
+  } catch (err) {
+    payload.logger.error({ err }, "Could not restore catalog photos");
+  }
+}
