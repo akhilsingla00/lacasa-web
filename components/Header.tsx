@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronRight, Search, ShoppingBag, X } from "lucide-react";
+import { ChevronRight, ClipboardList, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useQuote } from "./QuoteProvider";
 import { SearchDialog, type SearchItem } from "./SearchDialog";
@@ -121,10 +121,10 @@ export function Header({
   return (
     <>
       <header className="sticky top-0 z-50" onMouseLeave={() => hover(null)}>
-        <div className={`relative transition-colors duration-300 ${active ? "bg-white" : "glass"}`}>
-          <nav className="mx-auto flex h-12 max-w-[1080px] items-center justify-between px-4 sm:px-6" aria-label="Main">
+        <div className={`relative border-b transition-colors duration-300 ${active ? "border-line bg-paper" : "glass border-ink/[0.06]"}`}>
+          <nav className="mx-auto flex h-14 max-w-[1180px] items-center justify-between px-4 sm:px-8" aria-label="Main">
             <Link href="/" aria-label="LACASA home" className="shrink-0 py-2" onMouseEnter={() => hover(null)}>
-              <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} preload className="h-[22px] w-auto" />
+              <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} preload className="h-[24px] w-auto" />
             </Link>
 
             <ul className="hidden flex-1 items-center justify-center lg:flex">
@@ -132,8 +132,8 @@ export function Header({
                 <li key={m.key}>
                   <Link
                     href={m.href}
-                    className={`block px-2.5 py-3 text-[12px] tracking-[-0.01em] transition-colors xl:px-3.5 ${
-                      open === m.key || pathname.startsWith(m.href) ? "text-ink" : "text-ink/75 hover:text-ink"
+                    className={`relative block px-2 py-4 text-[13px] font-medium transition-colors xl:px-3 xl:text-[14px] ${
+                      open === m.key || pathname.startsWith(m.href) ? "text-ink after:absolute after:inset-x-2 after:bottom-2.5 after:h-px after:bg-ink xl:after:inset-x-3" : "text-ink/70 hover:text-ink"
                     }`}
                     onMouseEnter={() => hover(m.key)}
                     onFocus={() => setOpen(m.key)}
@@ -144,7 +144,7 @@ export function Header({
                 </li>
               ))}
               <li>
-                <Link href="/support" className="block px-2.5 py-3 text-[12px] text-ink/75 transition-colors hover:text-ink xl:px-3.5" onMouseEnter={() => hover(null)}>
+                <Link href="/support" className="block px-2 py-4 text-[13px] font-medium text-ink/70 transition-colors hover:text-ink xl:px-3 xl:text-[14px]" onMouseEnter={() => hover(null)}>
                   Support
                 </Link>
               </li>
@@ -155,7 +155,7 @@ export function Header({
                 <Search className="size-[17px]" strokeWidth={1.6} />
               </button>
               <Link href="/quote" className="relative grid size-11 place-items-center text-ink/80 transition hover:text-ink" aria-label={`Quote list, ${count} items`}>
-                <ShoppingBag className="size-[17px]" strokeWidth={1.6} />
+                <ClipboardList className="size-[18px]" strokeWidth={1.6} />
                 {count > 0 ? (
                   <span className="absolute right-1.5 top-2 grid min-w-4 place-items-center rounded-full bg-ink px-1 text-[10px] font-semibold leading-4 text-white">{count}</span>
                 ) : null}
@@ -177,7 +177,7 @@ export function Header({
                 animate={{ height: "auto" }}
                 exit={{ height: 0 }}
                 transition={{ duration: 0.32, ease: EASE }}
-                className="absolute inset-x-0 top-full hidden overflow-hidden bg-white lg:block"
+                className="absolute inset-x-0 top-full hidden overflow-hidden border-b border-line bg-paper lg:block"
                 onMouseEnter={() => hover(active.key)}
               >
                 <motion.div
@@ -185,14 +185,14 @@ export function Header({
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.28, ease: EASE, delay: 0.05 }}
-                  className="mx-auto flex max-w-[1080px] gap-20 px-6 pb-16 pt-9"
+                  className="mx-auto flex max-w-[1180px] gap-20 px-8 pb-14 pt-9"
                 >
                   <div className="min-w-[320px]">
-                    <p className="text-[12px] text-smoke">Explore {active.label}</p>
+                    <p className="text-[14px] text-smoke">Explore {active.label}</p>
                     <ul className="mt-3.5 space-y-2">
                       {active.primary.map((l, i) => (
                         <li key={l.href + i}>
-                          <Link href={l.href} className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink/90 transition hover:text-accent">
+                          <Link href={l.href} className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink transition [font-stretch:114%] hover:text-accent">
                             {l.name}
                           </Link>
                         </li>
@@ -204,11 +204,11 @@ export function Header({
                     { title: "Talk to us", links: TALK },
                   ].map((col) => (
                     <div key={col.title}>
-                      <p className="text-[12px] text-smoke">{col.title}</p>
+                      <p className="text-[14px] text-smoke">{col.title}</p>
                       <ul className="mt-3.5 space-y-2.5">
                         {col.links.map((l) => (
                           <li key={l.href + l.name}>
-                            <Link href={l.href} className="text-[12px] font-semibold text-ink/90 transition hover:text-accent">
+                            <Link href={l.href} className="text-[14px] font-medium text-ink/90 transition hover:text-accent">
                               {l.name}
                             </Link>
                           </li>
@@ -221,7 +221,7 @@ export function Header({
             ) : null}
           </AnimatePresence>
         </div>
-        {announcement ? <div className="bg-stone px-4 py-3 text-center text-[14px] text-charcoal">{announcement}</div> : null}
+        {announcement ? <div className="bg-ink px-4 py-2.5 text-center text-[14px] text-white/85">{announcement}</div> : null}
       </header>
 
       {/* Blur the page while a flyout is open, so the menu reads as a layer above it. */}
@@ -229,7 +229,7 @@ export function Header({
         {active ? (
           <motion.div
             aria-hidden
-            className="pointer-events-none fixed inset-0 top-12 z-40 hidden bg-white/30 backdrop-blur-xl lg:block"
+            className="pointer-events-none fixed inset-0 top-14 z-40 hidden bg-paper/40 backdrop-blur-xl lg:block"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -241,13 +241,13 @@ export function Header({
       <AnimatePresence>
         {mobile ? (
           <motion.div
-            className="fixed inset-0 z-[60] flex flex-col bg-white lg:hidden"
+            className="fixed inset-0 z-[60] flex flex-col bg-paper lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="flex h-12 items-center justify-between px-4">
+            <div className="flex h-14 items-center justify-between px-4">
               <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} className="h-[22px] w-auto" />
               <button type="button" onClick={() => setMobile(false)} className="grid size-11 place-items-center" aria-label="Close menu">
                 <X className="size-5" strokeWidth={1.5} />
@@ -262,7 +262,7 @@ export function Header({
               <ul className="space-y-1">
                 {menus.map((m) => (
                   <li key={m.key}>
-                    <Link href={m.href} className="flex items-center justify-between py-1.5 text-[28px] font-semibold tracking-[-0.02em] text-ink">
+                    <Link href={m.href} className="flex items-center justify-between py-1.5 text-[28px] font-semibold tracking-[-0.02em] text-ink [font-stretch:114%]">
                       {m.label}
                       <ChevronRight className="size-5 shrink-0 text-mist" strokeWidth={1.6} />
                     </Link>

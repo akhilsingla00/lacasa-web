@@ -32,7 +32,7 @@ export function RecentlyViewed({ exclude, title = "Recently viewed.", className 
           Clear
         </button>
       </div>
-      <ul className="no-scrollbar mt-6 flex snap-x gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 sm:px-8 xl:px-[calc((100vw-1180px)/2+2rem)]">
+      <ul className="no-scrollbar mt-6 flex snap-x gap-3 overflow-x-auto rail-pad pb-2">
         {items.map((p) => (
           <li key={p.slug} className="w-[200px] shrink-0 snap-start">
             <Link href={p.href} className="group block rounded-2xl bg-stone p-4 transition hover:bg-sand">
