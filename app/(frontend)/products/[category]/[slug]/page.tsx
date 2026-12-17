@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CalendarCheck, ChevronRight, Download, Phone, ShieldCheck, Truck } from "lucide-react";
+import { CalendarCheck, Download, Phone, ShieldCheck, Truck } from "lucide-react";
 import type { Product } from "@/payload-types";
 import { categorySlugOf, getCategories, getPayloadClient, getProduct, getProducts, getSettings } from "@/lib/cms/queries";
 import { isMedia, mediaAlt, mediaUrl } from "@/lib/media";
@@ -68,16 +68,16 @@ export default async function ProductPage({ params }: Args) {
   return (
     <>
       {/* Product sub-nav */}
-      <div className="glass sticky top-12 z-40 border-b border-black/[0.08]">
-        <div className="mx-auto flex h-[52px] max-w-[1080px] items-center justify-between gap-4 px-4 sm:px-6">
-          <p className="truncate text-[19px] font-semibold tracking-[-0.02em] sm:text-[21px]">{p.model || p.name}</p>
+      <div className="glass sticky top-14 z-40 border-b border-ink/[0.08]">
+        <div className="mx-auto flex h-[52px] max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-8">
+          <p className="model-no truncate text-[18px] sm:text-[20px]">{p.model || p.name}</p>
           <div className="flex shrink-0 items-center gap-5">
-            <nav className="hidden items-center gap-5 text-[12px] text-ink/75 sm:flex" aria-label={`${p.name} sections`}>
+            <nav className="hidden items-center gap-5 text-[14px] text-ink/70 sm:flex" aria-label={`${p.name} sections`}>
               <a href="#overview" className="hover:text-ink">Overview</a>
               {p.highlights?.length ? <a href="#highlights" className="hover:text-ink">Highlights</a> : null}
               {p.specs?.length ? <a href="#specs" className="hover:text-ink">Tech specs</a> : null}
             </nav>
-            <a href={whatsappUrl(settings.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="btn-dark !px-3.5 !py-1 !text-[12px]">
+            <a href={whatsappUrl(settings.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="btn bg-whatsapp !min-h-9 !px-3.5 !py-1 !text-[14px] text-white hover:brightness-110">
               Enquire
             </a>
           </div>
@@ -92,8 +92,11 @@ export default async function ProductPage({ params }: Args) {
         <Gallery images={images} name={p.name} />
 
         <div className="lg:pt-4">
-          {p.badge ? <p className="text-[14px] font-semibold text-[#b64400]">{p.badge}</p> : null}
-          <h1 className="mt-1 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[48px]">{p.name}</h1>
+          <p className="flex items-center gap-3">
+            {p.model ? <span className="model-no text-[15px] text-accent">{p.model}</span> : null}
+            {p.badge ? <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[12px] font-medium text-accent">{p.badge}</span> : null}
+          </p>
+          <h1 className="display mt-3 text-[34px] sm:text-[42px]">{p.name}</h1>
           {p.tagline ? <p className="mt-3 text-[19px] leading-snug text-charcoal sm:text-[21px]">{p.tagline}</p> : null}
           <div className="mt-6">
             <PriceTag info={price} size="lg" showNote />
@@ -127,7 +130,7 @@ export default async function ProductPage({ params }: Args) {
             <ShareButton title={p.name} text={p.tagline ?? undefined} />
           </p>
 
-          <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl bg-line text-[13px] sm:grid-cols-3">
+          <ul className="mt-6 grid gap-px overflow-hidden rounded-[var(--radius-plate)] bg-line text-[14px] sm:grid-cols-3">
             <li className="flex items-center gap-2.5 bg-stone px-4 py-3.5">
               <Truck className="size-4 shrink-0 text-ink" strokeWidth={1.5} /> Delivery & installation across India
             </li>
@@ -146,8 +149,8 @@ export default async function ProductPage({ params }: Args) {
               <p className="text-[17px] font-semibold">{p.unlockMethods.length} ways to unlock.</p>
               <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {p.unlockMethods.map((m) => (
-                  <li key={m} className="flex flex-col items-center gap-2 rounded-2xl bg-stone px-2 py-4 text-center text-[12px] leading-tight text-charcoal">
-                    <UnlockIcon method={m} className="size-6 text-ink" />
+                  <li key={m} className="flex flex-col items-center gap-2 rounded-[var(--radius-plate)] bg-stone px-2 py-4 text-center text-[13px] leading-tight text-charcoal">
+                    <UnlockIcon method={m} className="size-6 text-accent" />
                     {unlockLabel(m)}
                   </li>
                 ))}
@@ -161,13 +164,13 @@ export default async function ProductPage({ params }: Args) {
       {p.summary || p.highlights?.length ? (
         <section id="highlights" className="scroll-mt-28 bg-stone py-20 sm:py-28">
           <div className="container-lux">
-            <h2 className="headline text-center">Get the highlights.</h2>
-            {p.summary ? <p className="subhead mx-auto mt-5 max-w-[52ch] text-center">{p.summary}</p> : null}
+            <h2 className="headline max-w-[16ch]">What sets the {p.model || "product"} apart.</h2>
+            {p.summary ? <p className="subhead mt-5 max-w-[56ch]">{p.summary}</p> : null}
             {p.highlights?.length ? (
               <Reveal>
-                <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                   {p.highlights.map((h) => (
-                    <li key={h.id} className="rounded-[var(--radius-card)] bg-white p-8 text-[21px] font-semibold leading-snug tracking-[-0.02em]">
+                    <li key={h.id} className="border-t-2 border-ink pt-5 text-[20px] font-semibold leading-snug tracking-[-0.01em] [font-stretch:108%]">
                       {h.text}
                     </li>
                   ))}
@@ -180,7 +183,7 @@ export default async function ProductPage({ params }: Args) {
 
       {p.specs?.length ? (
         <section id="specs" className="container-lux scroll-mt-28 py-20 sm:py-28">
-          <h2 className="border-b border-line pb-5 text-[32px] font-semibold tracking-[-0.025em] sm:text-[40px]">Tech specs</h2>
+          <h2 className="headline border-b border-line pb-6">Tech specs</h2>
           <dl className="divide-y divide-line">
             {p.specs.map((s) => (
               <div key={s.id} className="grid gap-1 py-5 sm:grid-cols-[240px_1fr] sm:gap-8">
@@ -227,14 +230,14 @@ export default async function ProductPage({ params }: Args) {
       {related.length ? (
         <section className="container-lux py-16 lg:py-24">
           <div className="flex items-end justify-between gap-6">
-            <h2 className="text-[32px] font-semibold tracking-[-0.025em] sm:text-[40px]">You may also like.</h2>
+            <h2 className="headline">You may also like.</h2>
             {cat ? (
               <Link href={`/products/${cat.slug}`} className="link-lux shrink-0">
-                All {cat.name.toLowerCase()} <ChevronRight className="size-4" strokeWidth={2} />
+                All {cat.name.toLowerCase()}
               </Link>
             ) : null}
           </div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {related.slice(0, 4).map((r) => (
               <ProductCard key={r.id} product={r} settings={settings} categories={categories} />
             ))}

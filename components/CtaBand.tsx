@@ -1,32 +1,74 @@
 import Link from "next/link";
-import { ChevronRight, Download } from "lucide-react";
+import { Download, MapPin, Phone } from "lucide-react";
 import type { SiteSetting } from "@/payload-types";
-import { whatsappUrl } from "@/lib/contact";
+import { telUrl, whatsappUrl } from "@/lib/contact";
 import { mediaUrl } from "@/lib/media";
 import { WhatsAppGlyph } from "./ContactBar";
 
+/** Closing band: the three ways to reach LACASA, with the real numbers and address from Site Settings. */
 export function CtaBand({ settings, title = "Let's plan your smart home.", text }: { settings: SiteSetting; title?: string; text?: string }) {
   const catalog = mediaUrl(settings.catalog, "original");
+  const ways = [
+    {
+      icon: <WhatsAppGlyph className="size-5" />,
+      label: "Chat on WhatsApp",
+      detail: "Prices, photos and answers from the team",
+      href: whatsappUrl(settings.whatsapp, "Hi LACASA, I'd like help planning my smart home."),
+      external: true,
+    },
+    settings.phone
+      ? { icon: <Phone className="size-5" strokeWidth={1.5} />, label: `Call ${settings.phone}`, detail: settings.hours ?? "Talk it through with us", href: telUrl(settings.phone), external: false }
+      : null,
+    settings.address
+      ? { icon: <MapPin className="size-5" strokeWidth={1.5} />, label: "Visit or book a home visit", detail: settings.address.replace(/\n/g, ", "), href: "/book-visit", external: false }
+      : null,
+  ].filter((w): w is NonNullable<typeof w> => Boolean(w));
+
   return (
-    <section className="container-wide py-3">
-      <div className="rounded-[var(--radius-card)] bg-stone px-6 py-20 text-center sm:py-28">
-        <h2 className="headline mx-auto max-w-[18ch]">{title}</h2>
-        <p className="subhead mx-auto mt-4 max-w-[44ch]">
-          {text ?? "Tell us about your home, project or property. We suggest the right products, share prices and arrange installation anywhere in India."}
-        </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <a href={whatsappUrl(settings.whatsapp, "Hi LACASA, I'd like help planning my smart home.")} target="_blank" rel="noopener noreferrer" className="btn bg-whatsapp text-white hover:brightness-110">
-            <WhatsAppGlyph className="size-4" /> Chat on WhatsApp
-          </a>
-          <Link href="/quote" className="btn-outline">
-            Request a quote
-          </Link>
+    <section className="bg-night text-white">
+      <div className="container-lux grid gap-12 py-20 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-center">
+        <div>
+          <h2 className="headline max-w-[14ch] text-white">{title}</h2>
+          <p className="mt-5 max-w-[44ch] text-[18px] leading-[1.5] text-white/70">
+            {text ?? "Tell us about your home, project or property. We suggest the right products, share prices and arrange installation anywhere in India."}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/quote" className="btn-light">
+              Request a quote
+            </Link>
+            {catalog ? (
+              <a href={catalog} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[15px] font-medium text-accent-light underline decoration-accent-light/30 underline-offset-[5px] hover:decoration-accent-light">
+                <Download className="size-4" strokeWidth={1.8} /> Download the catalogue
+              </a>
+            ) : null}
+          </div>
         </div>
-        {catalog ? (
-          <a href={catalog} target="_blank" rel="noopener noreferrer" className="link-lux mt-6">
-            <Download className="size-4" strokeWidth={1.8} /> Download the catalogue <ChevronRight className="size-4" strokeWidth={2} />
-          </a>
-        ) : null}
+        <ul className="border-t border-white/15">
+          {ways.map((w) => {
+            const inner = (
+              <>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/[0.07] text-accent-light ring-1 ring-white/10 transition-colors group-hover:bg-accent group-hover:text-white">{w.icon}</span>
+                <span className="min-w-0">
+                  <span className="block text-[18px] font-semibold [font-stretch:110%]">{w.label}</span>
+                  <span className="block text-[14px] text-white/60">{w.detail}</span>
+                </span>
+              </>
+            );
+            return (
+              <li key={w.label} className="border-b border-white/15">
+                {w.external ? (
+                  <a href={w.href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-5">
+                    {inner}
+                  </a>
+                ) : (
+                  <Link href={w.href} className="group flex items-center gap-4 py-5">
+                    {inner}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

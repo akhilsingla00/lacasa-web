@@ -5,7 +5,7 @@ import { telUrl, whatsappUrl } from "@/lib/contact";
 
 const Social = ({ href, label, d }: { href?: string | null; label: string; d: string }) =>
   href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-8 place-items-center rounded-full transition hover:bg-sand hover:text-ink">
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-10 place-items-center rounded-full ring-1 ring-ink/10 transition hover:bg-ink hover:text-white">
       <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
         <path d={d} />
       </svg>
@@ -51,16 +51,17 @@ export function Footer({ settings, categories, solutions }: { settings: SiteSett
     },
   ];
   return (
-    <footer className="mt-3 bg-stone text-[12px] leading-[1.33] text-smoke">
-      <div className="mx-auto max-w-[1080px] px-5 pb-6 pt-12 sm:px-6">
-        <p className="border-b border-line pb-4">
+    <footer className="bg-paper text-[14px] leading-[1.45] text-smoke">
+      <div className="container-lux pb-8 pt-14">
+        <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} className="h-7 w-auto" />
+        <p className="mt-8 border-b border-line pb-5 text-[13px]">
           Prices shown include GST where listed. Installation is quoted separately for each home. LACASA® is a registered trademark.
         </p>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-10 md:grid-cols-5">
           {cols.map((c) => (
             <div key={c.title}>
-              <h3 className="font-semibold text-ink">{c.title}</h3>
-              <ul className="mt-2.5 space-y-2">
+              <h3 className="font-semibold text-ink [font-stretch:110%]">{c.title}</h3>
+              <ul className="mt-3 space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l.label}>
                     {l.external ? (
@@ -78,8 +79,8 @@ export function Footer({ settings, categories, solutions }: { settings: SiteSett
             </div>
           ))}
           <div className="col-span-2 md:col-span-1">
-            <h3 className="font-semibold text-ink">Visit or call</h3>
-            <address className="mt-2.5 space-y-2 not-italic text-charcoal/80">
+            <h3 className="font-semibold text-ink [font-stretch:110%]">Visit or call</h3>
+            <address className="mt-3 space-y-2.5 not-italic text-charcoal/80">
               {settings.address ? <p className="whitespace-pre-line">{settings.address}</p> : null}
               <p>
                 <a href={telUrl(settings.phone)} className="hover:text-ink hover:underline">{settings.phone}</a>
@@ -97,7 +98,7 @@ export function Footer({ settings, categories, solutions }: { settings: SiteSett
               ) : null}
               {settings.hours ? <p>{settings.hours}</p> : null}
             </address>
-            <div className="mt-4 flex gap-1 text-charcoal">
+            <div className="mt-5 flex gap-2 text-charcoal">
               <Social href={settings.instagram} label="Instagram" d={ICONS.instagram} />
               <Social href={settings.facebook} label="Facebook" d={ICONS.facebook} />
               <Social href={settings.youtube} label="YouTube" d={ICONS.youtube} />
@@ -105,14 +106,11 @@ export function Footer({ settings, categories, solutions }: { settings: SiteSett
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-line pt-5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
           <p>
             Copyright © {year} {settings.legalName || "LACASA"}. All rights reserved.
           </p>
-          <div className="flex items-center gap-3">
-            <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} className="h-4 w-auto opacity-80" />
-            <span>India</span>
-          </div>
+          <p>Designed for Indian homes.</p>
         </div>
       </div>
     </footer>

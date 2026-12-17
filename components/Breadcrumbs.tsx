@@ -7,7 +7,7 @@ export function Breadcrumbs({ items }: { items: { name: string; path: string }[]
   const all = [{ name: "Home", path: "/" }, ...items];
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-[12px] text-smoke">
+      <nav aria-label="Breadcrumb" className="text-[14px] text-smoke">
         <ol className="flex flex-wrap items-center gap-1.5">
           {all.map((it, i) => (
             <li key={it.path} className="inline-flex items-center gap-1.5">

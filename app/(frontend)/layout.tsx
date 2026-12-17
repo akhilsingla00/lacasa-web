@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#eceee9" };
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const [settings, categories, solutions, products] = await Promise.all([getSettings(), getCategories(), getSolutions(), getProducts()]);
