@@ -262,6 +262,8 @@ async function copySeedMediaToCloudinary(payload: Payload) {
     }
     console.log(`[cloudinary-copy] Copied ${copied} catalog photo files to Cloudinary.`);
   } catch (err) {
-    console.error("[cloudinary-copy] Could not copy catalog photos to Cloudinary:", err instanceof Error ? err.message : err);
+    // Only the message: Cloudinary's error objects carry the request, including the API key and secret.
+    const message = err instanceof Error ? err.message : ((err as { error?: { message?: string } })?.error?.message ?? "unknown error");
+    console.error(`[cloudinary-copy] Could not copy catalog photos to Cloudinary: ${message}`);
   }
 }
