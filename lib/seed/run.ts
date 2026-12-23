@@ -156,11 +156,12 @@ export async function autoSeed(payload: Payload) {
 /**
  * Hostinger replaces the app folder on every deploy, so photos saved on its disk (media/) disappear
  * while the database still points at them. On start, put back any starting-catalog photo that is
- * missing, with its resized copies. Does nothing once Cloudinary is set up (files live there).
+ * missing, with its resized copies. Once Cloudinary is set up, copy them there instead (once).
  * Photos uploaded later in the admin can't be restored this way: set up Cloudinary to keep those.
  */
 export async function restoreSeedMedia(payload: Payload) {
-  if (process.env.CLOUDINARY_URL || process.env.NEXT_PHASE === "phase-production-build") return;
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
+  if (process.env.CLOUDINARY_URL) return copySeedMediaToCloudinary(payload);
   const fs = await import("fs/promises");
   const exists = (p: string) => fs.access(p).then(() => true, () => false);
   const ASSETS = path.resolve(process.cwd(), "seed-assets");
@@ -192,5 +193,61 @@ export async function restoreSeedMedia(payload: Payload) {
     if (restored) payload.logger.info(`Restored ${restored} catalog photo files after deploy.`);
   } catch (err) {
     payload.logger.error({ err }, "Could not restore catalog photos");
+  }
+}
+
+/**
+ * When Cloudinary is switched on, the catalog photos already in the database were saved on the
+ * app's disk, so their new Cloudinary links point at nothing. Upload any starting-catalog photo
+ * (and its resized copies) that Cloudinary doesn't have yet, under the same names the links use.
+ */
+async function copySeedMediaToCloudinary(payload: Payload) {
+  const MEDIA_FOLDER = "lacasa/media"; // keep in step with payload.config.ts
+  try {
+    const { v2: cloudinary } = await import("cloudinary");
+    if (!cloudinary.config().api_secret) return;
+    const fs = await import("fs/promises");
+    const exists = (p: string) => fs.access(p).then(() => true, () => false);
+    const sharp = (await import("sharp")).default;
+    const ASSETS = path.resolve(process.cwd(), "seed-assets");
+    const widths: Record<string, number> = { card: 800, large: 1600 };
+    const publicId = (file: string) => `${MEDIA_FOLDER}/${file.slice(0, -path.extname(file).length || undefined)}`;
+
+    const have = new Set<string>();
+    let cursor: string | undefined;
+    do {
+      const res = await cloudinary.api.resources({ type: "upload", resource_type: "image", prefix: `${MEDIA_FOLDER}/`, max_results: 500, next_cursor: cursor });
+      for (const r of res.resources as { public_id: string }[]) have.add(r.public_id);
+      cursor = res.next_cursor;
+    } while (cursor);
+
+    const upload = (input: string | Buffer, id: string) =>
+      new Promise((resolve, reject) => {
+        const opts = { public_id: id, resource_type: "image" as const, type: "upload", overwrite: false };
+        if (typeof input === "string") cloudinary.uploader.upload(input, opts).then(resolve, reject);
+        else cloudinary.uploader.upload_stream(opts, (e, r) => (e ? reject(e) : resolve(r))).end(input);
+      });
+
+    const { docs } = await payload.find({ collection: "media", limit: 1000, depth: 0, pagination: false });
+    let copied = 0;
+    for (const d of docs) {
+      if (!d.filename) continue;
+      const src = path.join(ASSETS, d.filename);
+      if (!(await exists(src))) continue;
+      if (!have.has(publicId(d.filename))) {
+        await upload(src, publicId(d.filename));
+        copied++;
+      }
+      for (const [name, size] of Object.entries(d.sizes ?? {})) {
+        const file = (size as { filename?: string | null } | undefined)?.filename;
+        if (!file || !widths[name] || have.has(publicId(file))) continue;
+        const buf = await sharp(src).resize({ width: widths[name], withoutEnlargement: true }).toBuffer();
+        await upload(buf, publicId(file));
+        copied++;
+      }
+    }
+    if (copied) payload.logger.info(`Copied ${copied} catalog photo files to Cloudinary.`);
+  } catch (err) {
+    payload.logger.error({ err }, "Could not copy catalog photos to Cloudinary");
   }
 }
