@@ -50,4 +50,23 @@ jobs:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message || 'Manual deploy' }}
         run: |
           MESSAGE="$(printf '%s' "$COMMIT_MESSAGE" | head -n1 | cut -c1-70) (${GITHUB_SHA::7})"
-          hostinger up . --domain "$DOMAIN" --yes --format json -m "$MESSAGE"
+          set +e
+          hostinger up . --domain "$DOMAIN" --yes --format json -m "$MESSAGE" > up.json 2> up.log
+          STATUS=$?
+          set -e
+          # Hide any database address that a log line might echo; this output is public.
+          for f in up.log up.json; do sed -i -E 's#mongodb(\+srv)?://[^ "]*#mongodb://[hidden]#g' "$f"; done
+          cat up.log; cat up.json
+          if [ "$STATUS" -ne 0 ]; then
+            # Put the end of the output in an annotation and the job summary, which show without signing in.
+            {
+              echo "### Hostinger deploy failed (exit $STATUS)"
+              echo '```'
+              tail -n 60 up.log
+              tail -c 4000 up.json
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            OUT="$( { tail -n 40 up.log; tail -c 3000 up.json; } | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g' )"
+            echo "::error title=Hostinger deploy failed::$OUT"
+            exit "$STATUS"
+          fi
