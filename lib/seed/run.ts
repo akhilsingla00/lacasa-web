@@ -236,12 +236,18 @@ async function copySeedMediaToCloudinary(payload: Payload) {
 
     const { docs } = await payload.find({ collection: "media", limit: 1000, depth: 0, pagination: false });
     // Plain console lines: the host's log viewer only shows these, not Payload's own logger.
-    console.log(`[cloudinary-copy] ${docs.length} media docs, ${have.size} files already in Cloudinary.`);
+    console.log(
+      `[cloudinary-copy] ${docs.length} media docs, ${have.size} files already in Cloudinary, ` +
+        `photos folder ${ASSETS} ${(await exists(ASSETS)) ? "found" : "missing"}.`,
+    );
     let copied = 0;
     for (const d of docs) {
       if (!d.filename) continue;
       const src = path.join(ASSETS, d.filename);
-      if (!(await exists(src))) continue;
+      if (!(await exists(src))) {
+        console.log(`[cloudinary-copy] No starting photo for ${d.filename}, skipped.`);
+        continue;
+      }
       if (!have.has(publicId(d.filename))) {
         await upload(src, publicId(d.filename));
         copied++;
