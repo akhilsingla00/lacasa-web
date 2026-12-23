@@ -92,10 +92,13 @@ function uploadOptions(storageFilePath: string, visibility: Visibility): UploadA
 }
 
 function configure() {
-  const url = process.env.CLOUDINARY_URL;
+  const url = process.env.CLOUDINARY_URL?.trim();
   const name = process.env.CLOUDINARY_CLOUD_NAME;
   if (url) {
-    // The SDK reads CLOUDINARY_URL itself; just make sure links are https.
+    // The SDK reads CLOUDINARY_URL itself. A pasted value can end in a space, which makes the
+    // secret wrong, so store it trimmed and have the SDK read it again; then make links https.
+    process.env.CLOUDINARY_URL = url;
+    cloudinary.config(true);
     cloudinary.config({ secure: true });
   } else if (name) {
     cloudinary.config({
