@@ -39,7 +39,7 @@ You need a Hostinger plan that runs **Node.js apps** (Business, Cloud or VPS).
 1. **MongoDB Atlas** (free): create a project and an M0 cluster. *Database Access*: add a user with a strong password. *Network Access*: allow `0.0.0.0/0`. Copy the connection string and add the database name, e.g. `mongodb+srv://USER:PASS@cluster0.xxxx.mongodb.net/lacasa?retryWrites=true&w=majority`.
 2. **Cloudinary** (free): sign up, then copy the **API environment variable** (`cloudinary://KEY:SECRET@CLOUD`) from the dashboard.
 3. **Brevo** (free, for enquiry emails): sign up, verify the sender `lacasaautomation@gmail.com`, and create an **API key** (SMTP & API → API keys).
-4. **Hostinger hPanel → Websites → Add website → Node.js app**: connect GitHub repo `akhilsingla00/lacasa-web`, branch `main`, Node **22**, build command `npm run build`, start command `npm start`. Every merge to `main` then deploys automatically.
+4. **Hostinger hPanel → Websites → Add website → Node.js app**: Node **22**, build command `npm run build`, start command `npm start`. Deploys run from this repo's GitHub Action (`.github/workflows/deploy-hostinger.yml`), not from Hostinger's GitHub link, which stays on the other GitHub account. Create an API key in hPanel (the API page) and add it to this repo as the Actions secret `HOSTINGER_API_TOKEN`. Every push to `main` then deploys automatically; a run can also be started by hand from the Actions tab.
 5. **Environment variables** (in the same Node.js app settings), see `.env.example`:
    - `DATABASE_URI` – from step 1
    - `PAYLOAD_SECRET` – any long random string (e.g. 64 random letters/numbers)
