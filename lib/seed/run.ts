@@ -161,7 +161,10 @@ export async function autoSeed(payload: Payload) {
  */
 export async function restoreSeedMedia(payload: Payload) {
   if (process.env.NEXT_PHASE === "phase-production-build") return;
-  if (process.env.CLOUDINARY_URL) return copySeedMediaToCloudinary(payload);
+  if (process.env.CLOUDINARY_URL) {
+    console.log("[cloudinary-copy] Checking catalog photos in Cloudinary.");
+    return copySeedMediaToCloudinary(payload);
+  }
   const fs = await import("fs/promises");
   const exists = (p: string) => fs.access(p).then(() => true, () => false);
   const ASSETS = path.resolve(process.cwd(), "seed-assets");
@@ -205,7 +208,10 @@ async function copySeedMediaToCloudinary(payload: Payload) {
   const MEDIA_FOLDER = "lacasa/media"; // keep in step with payload.config.ts
   try {
     const { v2: cloudinary } = await import("cloudinary");
-    if (!cloudinary.config().api_secret) return;
+    if (!cloudinary.config().api_secret) {
+      console.error("[cloudinary-copy] Cloudinary has no API secret, so catalog photos were not copied.");
+      return;
+    }
     const fs = await import("fs/promises");
     const exists = (p: string) => fs.access(p).then(() => true, () => false);
     const sharp = (await import("sharp")).default;
@@ -229,6 +235,8 @@ async function copySeedMediaToCloudinary(payload: Payload) {
       });
 
     const { docs } = await payload.find({ collection: "media", limit: 1000, depth: 0, pagination: false });
+    // Plain console lines: the host's log viewer only shows these, not Payload's own logger.
+    console.log(`[cloudinary-copy] ${docs.length} media docs, ${have.size} files already in Cloudinary.`);
     let copied = 0;
     for (const d of docs) {
       if (!d.filename) continue;
@@ -246,8 +254,8 @@ async function copySeedMediaToCloudinary(payload: Payload) {
         copied++;
       }
     }
-    if (copied) payload.logger.info(`Copied ${copied} catalog photo files to Cloudinary.`);
+    console.log(`[cloudinary-copy] Copied ${copied} catalog photo files to Cloudinary.`);
   } catch (err) {
-    payload.logger.error({ err }, "Could not copy catalog photos to Cloudinary");
+    console.error("[cloudinary-copy] Could not copy catalog photos to Cloudinary:", err instanceof Error ? err.message : err);
   }
 }
