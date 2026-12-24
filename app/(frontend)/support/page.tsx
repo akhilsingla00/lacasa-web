@@ -46,7 +46,7 @@ export default async function SupportPage() {
       <section id="register" className="container-lux scroll-mt-28 pb-20">
         <div className="grid gap-10 rounded-[var(--radius-card)] bg-stone p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16 lg:p-14">
           <div>
-            <h2 className="text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">Register your warranty.</h2>
+            <h2 className="font-display text-[38px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[52px]">Register your warranty.</h2>
             <p className="mt-3 text-smoke">Keep your purchase on record with LACASA. If you ever need help, we already have your product and invoice details, so support is faster.</p>
           </div>
           <EnquiryForm

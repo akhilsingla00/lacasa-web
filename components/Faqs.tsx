@@ -7,7 +7,7 @@ export function Faqs({ faqs, title = "Questions, answered." }: { faqs: { questio
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
       <div>
-        <h2 className="text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">{title}</h2>
+        <h2 className="font-display text-[38px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[52px]">{title}</h2>
       </div>
       <div className="divide-y divide-line border-y border-line">
         {faqs.map((f) => (

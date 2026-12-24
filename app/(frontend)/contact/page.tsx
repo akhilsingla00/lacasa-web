@@ -54,7 +54,7 @@ export default async function ContactPage() {
           </div>
         </div>
         <div className="rounded-[var(--radius-card)] bg-stone p-6 sm:p-10">
-          <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">Send us a message</h2>
+          <h2 className="font-display text-[34px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[42px]">Send us a message</h2>
           <div className="mt-8">
             <EnquiryForm kind="contact" />
           </div>

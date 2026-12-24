@@ -72,7 +72,7 @@ export function QuoteList({ whatsapp, siteUrl }: { whatsapp: string; siteUrl: st
         </div>
       </div>
       <div className="rounded-[var(--radius-card)] bg-stone p-6 sm:p-10">
-        <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">Request your quote</h2>
+        <h2 className="font-display text-[34px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[42px]">Request your quote</h2>
         <p className="mt-2 text-sm text-smoke">Prices, availability and installation, for your exact list.</p>
         <div className="mt-8">
           <EnquiryForm kind="quote" items={items.map((i) => ({ id: i.id, name: i.name, qty: i.qty }))} submitLabel="Request quote" onSent={clear} />

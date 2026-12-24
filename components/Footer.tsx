@@ -60,7 +60,7 @@ export function Footer({ settings, categories, solutions }: { settings: SiteSett
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-10 md:grid-cols-5">
           {cols.map((c) => (
             <div key={c.title}>
-              <h3 className="font-semibold text-ink [font-stretch:110%]">{c.title}</h3>
+              <h3 className="font-semibold text-ink">{c.title}</h3>
               <ul className="mt-3 space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l.label}>
@@ -79,7 +79,7 @@ export function Footer({ settings, categories, solutions }: { settings: SiteSett
             </div>
           ))}
           <div className="col-span-2 md:col-span-1">
-            <h3 className="font-semibold text-ink [font-stretch:110%]">Visit or call</h3>
+            <h3 className="font-semibold text-ink">Visit or call</h3>
             <address className="mt-3 space-y-2.5 not-italic text-charcoal/80">
               {settings.address ? <p className="whitespace-pre-line">{settings.address}</p> : null}
               <p>

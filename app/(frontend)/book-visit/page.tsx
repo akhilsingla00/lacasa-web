@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarCheck, Ruler, ShieldCheck } from "lucide-react";
+import { SCENES } from "@/lib/scenes";
 import { PageHero } from "@/components/PageHero";
 import { EnquiryForm } from "@/components/EnquiryForm";
 
@@ -20,7 +21,7 @@ export default function BookVisitPage() {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <>
-      <PageHero title="Book a home visit." text="See LACASA products in person and get an exact quote for your home, office or project." crumbs={[{ name: "Book a visit", path: "/book-visit" }]} />
+      <PageHero image={SCENES.evening} title="Book a home visit." text="See LACASA products in person and get an exact quote for your home, office or project." crumbs={[{ name: "Book a visit", path: "/book-visit" }]} />
       <section className="container-lux grid gap-12 pb-24 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
         <ol className="space-y-8">
           {STEPS.map(({ icon: Icon, title, text }, i) => (

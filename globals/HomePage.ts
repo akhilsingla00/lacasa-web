@@ -13,6 +13,16 @@ export const HomePage: GlobalConfig = {
       type: "tabs",
       tabs: [
         {
+          label: "Walk-through",
+          description: "Words shown over the opening walk through the front door.",
+          fields: [
+            { name: "walkTitle", type: "text", defaultValue: "Come on in.", admin: { description: "The first thing visitors read, outside the front door." } },
+            { name: "walkText", type: "textarea", defaultValue: "This front door has a LACASA lock on it. Inside, the lights and curtains are yours to try." },
+            { name: "roomTitle", type: "text", defaultValue: "Now run the room.", admin: { description: "Shown beside the touch panel once visitors are inside." } },
+            { name: "roomText", type: "textarea", defaultValue: "One Elite touch panel, every light and both curtains. Try it." },
+          ],
+        },
+        {
           label: "Hero",
           fields: [
             { name: "heroEyebrow", type: "text", defaultValue: "Smart home automation · Made for India" },
@@ -25,7 +35,7 @@ export const HomePage: GlobalConfig = {
         {
           label: "Spotlight",
           fields: [
-            { name: "spotlight", type: "relationship", relationTo: "products", admin: { description: "Flagship product with the scroll animation (e.g. LC820)." } },
+            { name: "spotlight", type: "relationship", relationTo: "products", admin: { description: "Flagship lock, shown at the front door on the home page (e.g. LC820)." } },
             { name: "spotlightTitle", type: "text", defaultValue: "It knows your face." },
             { name: "spotlightText", type: "textarea", defaultValue: "3D structured-light face recognition, a built-in camera and two-way video calling. The LC820 opens for family in a glance and lets you answer the door from anywhere." },
           ],

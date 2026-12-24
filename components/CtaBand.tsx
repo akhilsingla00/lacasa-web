@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Download, MapPin, Phone } from "lucide-react";
 import type { SiteSetting } from "@/payload-types";
 import { telUrl, whatsappUrl } from "@/lib/contact";
 import { mediaUrl } from "@/lib/media";
+import { SCENES } from "@/lib/scenes";
 import { WhatsAppGlyph } from "./ContactBar";
 
 /** Closing band: the three ways to reach LACASA, with the real numbers and address from Site Settings. */
@@ -25,11 +27,13 @@ export function CtaBand({ settings, title = "Let's plan your smart home.", text 
   ].filter((w): w is NonNullable<typeof w> => Boolean(w));
 
   return (
-    <section className="bg-night text-white">
-      <div className="container-lux grid gap-12 py-20 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-center">
+    <section className="relative overflow-hidden bg-night text-white">
+      <Image src={SCENES.evening} alt="" fill sizes="100vw" className="object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-r from-night/85 via-night/45 to-night/90 to-75% max-lg:to-night/85" aria-hidden />
+      <div className="container-lux relative grid gap-12 py-24 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-center">
         <div>
           <h2 className="headline max-w-[14ch] text-white">{title}</h2>
-          <p className="mt-5 max-w-[44ch] text-[18px] leading-[1.5] text-white/70">
+          <p className="mt-5 max-w-[44ch] text-[18px] leading-[1.5] text-white/85">
             {text ?? "Tell us about your home, project or property. We suggest the right products, share prices and arrange installation anywhere in India."}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -49,8 +53,8 @@ export function CtaBand({ settings, title = "Let's plan your smart home.", text 
               <>
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/[0.07] text-accent-light ring-1 ring-white/10 transition-colors group-hover:bg-accent group-hover:text-white">{w.icon}</span>
                 <span className="min-w-0">
-                  <span className="block text-[18px] font-semibold [font-stretch:110%]">{w.label}</span>
-                  <span className="block text-[14px] text-white/60">{w.detail}</span>
+                  <span className="block text-[18px] font-semibold">{w.label}</span>
+                  <span className="block text-[14px] text-white/75">{w.detail}</span>
                 </span>
               </>
             );

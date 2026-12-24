@@ -27,14 +27,14 @@ export function ProductCard({
   const href = productPath(product, categories);
   const price = priceInfo(product, settings);
   return (
-    <article className={`group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] ${tone === "white" ? "bg-white" : "bg-stone"}`}>
+    <article className={`group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] ${tone === "white" ? "bg-white" : "bg-[linear-gradient(180deg,#ffffff,#e3e7ee)]"}`}>
       <div className="absolute left-3 top-3 z-10 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:has-[[aria-pressed=true]]:opacity-100">
         <CompareToggle slug={product.slug} name={product.name} />
       </div>
       <div className="absolute right-3 top-3 z-10">
         <AddToQuote item={{ id: String(product.id), slug: product.slug, name: product.name, model: product.model, image: src, href }} />
       </div>
-      <div className="relative mx-auto mt-10 aspect-square w-full max-w-[260px] px-6">
+      <div className="relative mx-auto mt-10 aspect-square w-full max-w-[300px] px-6">
         {src ? (
           <Image
             src={src}
@@ -46,11 +46,9 @@ export function ProductCard({
           />
         ) : null}
       </div>
-      {/* A shelf line under the product */}
-      <span className={`mx-6 mt-2 block h-px ${tone === "white" ? "bg-line" : "bg-ink/15"}`} aria-hidden />
       <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="model-no text-[24px] leading-none">
+          <h3 className={product.model ? "model-no text-[32px] leading-none" : "font-display text-[25px] font-[450] leading-[1.08]"}>
             <Link href={href} className="after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
               {product.model || product.name}
             </Link>

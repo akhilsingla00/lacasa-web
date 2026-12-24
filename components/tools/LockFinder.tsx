@@ -92,7 +92,7 @@ export function LockFinder({ locks, whatsapp }: { locks: ProductLite[]; whatsapp
     <section className="container-lux pb-24 pt-8 sm:pt-12">
       <div className="mx-auto max-w-[820px]">
         <p className="eyebrow">Lock finder</p>
-        <h1 className="mt-2 text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[56px]">{done ? "Your best matches." : "Find your lock in 30 seconds."}</h1>
+        <h1 className="mt-2 font-display text-[46px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[68px]">{done ? "Your best matches." : "Find your lock in 30 seconds."}</h1>
 
         {/* Progress */}
         <div className="mt-8 flex gap-1.5" aria-hidden>
@@ -182,7 +182,7 @@ export function LockFinder({ locks, whatsapp }: { locks: ProductLite[]; whatsapp
                       </div>
                       <div>
                         <p className={`text-[13px] font-semibold ${i === 0 ? "text-accent-light" : "text-accent"}`}>{i === 0 ? `Best match · ${match}%` : `${match}% match`}</p>
-                        <h2 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em]">{p.model || p.name}</h2>
+                        <h2 className="mt-1 font-display text-[34px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[42px]">{p.model || p.name}</h2>
                         <p className={`text-[15px] ${i === 0 ? "text-white/70" : "text-smoke"}`}>{p.tagline ?? p.name}</p>
                         {reasons.length ? (
                           <ul className="mt-4 flex flex-wrap gap-2">

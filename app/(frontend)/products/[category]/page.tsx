@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCategories, getCategory, getProducts, getSettings } from "@/lib/cms/queries";
 import { mediaUrl } from "@/lib/media";
+import { CATEGORY_SCENE } from "@/lib/scenes";
 import { PageHero } from "@/components/PageHero";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { toGridItems } from "@/components/catalog/gridItems";
@@ -40,7 +41,7 @@ export default async function CategoryPage({ params }: Args) {
   const isLock = LOCK_CATEGORIES.includes(c.slug);
   return (
     <>
-      <PageHero eyebrow={c.tagline ?? "Collection"} title={c.name} text={c.description || c.tagline} crumbs={[{ name: "Products", path: "/products" }, { name: c.name, path: `/products/${c.slug}` }]} />
+      <PageHero image={mediaUrl(c.heroImage, "original") ?? CATEGORY_SCENE[c.slug]} eyebrow={c.tagline ?? "Collection"} title={c.name} text={c.description || c.tagline} crumbs={[{ name: "Products", path: "/products" }, { name: c.name, path: `/products/${c.slug}` }]} />
       <section className="container-lux pb-10">
         <ProductGrid items={toGridItems(products, settings, categories)} filters={isLock && products.length > 3} compare={isLock && products.length > 1} />
       </section>

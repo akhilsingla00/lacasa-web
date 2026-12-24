@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getSettings } from "@/lib/cms/queries";
+import { SCENES } from "@/lib/scenes";
 import { PageHero } from "@/components/PageHero";
 import { CtaBand } from "@/components/CtaBand";
 import { Reveal } from "@/components/Reveal";
@@ -23,6 +24,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
+        image={SCENES.evening}
         eyebrow="About LACASA"
         title="Smart living, made beautifully simple."
         text="LACASA is a home automation company specialising in high-quality smart home solutions that enhance security, convenience and efficiency."

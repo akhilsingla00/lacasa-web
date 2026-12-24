@@ -122,9 +122,9 @@ export function Header({
     <>
       <header className="sticky top-0 z-50" onMouseLeave={() => hover(null)}>
         <div className={`relative border-b transition-colors duration-300 ${active ? "border-line bg-paper" : "glass border-ink/[0.06]"}`}>
-          <nav className="mx-auto flex h-14 max-w-[1180px] items-center justify-between px-4 sm:px-8" aria-label="Main">
+          <nav className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-8" aria-label="Main">
             <Link href="/" aria-label="LACASA home" className="shrink-0 py-2" onMouseEnter={() => hover(null)}>
-              <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} preload className="h-[24px] w-auto" />
+              <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} preload className="h-[28px] w-auto" />
             </Link>
 
             <ul className="hidden flex-1 items-center justify-center lg:flex">
@@ -185,14 +185,14 @@ export function Header({
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.28, ease: EASE, delay: 0.05 }}
-                  className="mx-auto flex max-w-[1180px] gap-20 px-8 pb-14 pt-9"
+                  className="mx-auto flex max-w-[1280px] gap-20 px-8 pb-14 pt-9"
                 >
                   <div className="min-w-[320px]">
                     <p className="text-[14px] text-smoke">Explore {active.label}</p>
                     <ul className="mt-3.5 space-y-2">
                       {active.primary.map((l, i) => (
                         <li key={l.href + i}>
-                          <Link href={l.href} className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-ink transition [font-stretch:114%] hover:text-accent">
+                          <Link href={l.href} className="font-display text-[30px] font-[450] leading-tight text-ink transition hover:text-accent">
                             {l.name}
                           </Link>
                         </li>
@@ -229,7 +229,7 @@ export function Header({
         {active ? (
           <motion.div
             aria-hidden
-            className="pointer-events-none fixed inset-0 top-14 z-40 hidden bg-paper/40 backdrop-blur-xl lg:block"
+            className="pointer-events-none fixed inset-0 top-16 z-40 hidden bg-paper/40 backdrop-blur-xl lg:block"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -247,8 +247,8 @@ export function Header({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="flex h-14 items-center justify-between px-4">
-              <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} className="h-[22px] w-auto" />
+            <div className="flex h-16 items-center justify-between px-4">
+              <Image src="/brand/lacasa-logo.png" alt="LACASA" width={1281} height={398} className="h-[26px] w-auto" />
               <button type="button" onClick={() => setMobile(false)} className="grid size-11 place-items-center" aria-label="Close menu">
                 <X className="size-5" strokeWidth={1.5} />
               </button>
@@ -262,7 +262,7 @@ export function Header({
               <ul className="space-y-1">
                 {menus.map((m) => (
                   <li key={m.key}>
-                    <Link href={m.href} className="flex items-center justify-between py-1.5 text-[28px] font-semibold tracking-[-0.02em] text-ink [font-stretch:114%]">
+                    <Link href={m.href} className="flex items-center justify-between py-1.5 font-display text-[34px] font-[450] text-ink">
                       {m.label}
                       <ChevronRight className="size-5 shrink-0 text-mist" strokeWidth={1.6} />
                     </Link>

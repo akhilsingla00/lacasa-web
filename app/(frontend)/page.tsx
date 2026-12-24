@@ -5,9 +5,11 @@ import type { Category, Product } from "@/payload-types";
 import { getCategories, getHome, getProducts, getProjects, getReviews, getSettings, getSolutions, productPath } from "@/lib/cms/queries";
 import { mediaAlt, mediaUrl } from "@/lib/media";
 import { whatsappUrl } from "@/lib/contact";
-import { HeroDoor } from "@/components/home/HeroDoor";
-import { Lineup, type LineupGroup } from "@/components/home/Lineup";
-import { EliteGlow } from "@/components/home/EliteGlow";
+import { HouseWalk } from "@/components/walk/HouseWalk";
+import { LockWall, type LockGroup } from "@/components/home/LockWall";
+import { EliteColours } from "@/components/home/EliteColours";
+import { priceInfo } from "@/lib/price";
+import { formatINR } from "@/lib/catalog";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { CtaBand } from "@/components/CtaBand";
 import { Stars } from "@/components/Stars";
@@ -16,9 +18,6 @@ import { WhatsAppGlyph } from "@/components/ContactBar";
 export const revalidate = 300;
 
 const catIdOf = (p: Product) => (typeof p.category === "object" ? p.category?.id : p.category);
-
-/* The door scene shows the LC820's front plate, cut from its catalogue photo. */
-const DOOR_LOCK = { src: "/home/lc820-exterior.webp", alt: "Front of the LACASA LC820 smart lock, with camera, keypad and fingerprint reader" };
 
 /* Lock groups for the line-up, by category. Each shows only if the category exists. */
 const LINEUP = [
@@ -33,6 +32,13 @@ const ROOMS = [
   { slug: "video-doorbells", photo: true, span: "" },
   { slug: "sensors-smart-plugs", photo: false, span: "" },
 ];
+
+/* Pictures from the walk-through, framed for the solution cards. Any other solution shows its own photo. */
+const SOLUTION_ART: Record<string, string> = {
+  homes: "/home/walk/room-still.webp",
+  builders: "/home/walk/first-m.webp",
+  installers: "/home/walk/lock-still.webp",
+};
 
 const TOOLS = [
   { href: "/lock-finder", icon: ScanFace, title: "Find the right lock", text: "Four questions about your door and family." },
@@ -51,26 +57,27 @@ export default async function HomePage() {
   const productsOf = (c?: Category) => (c ? products.filter((p) => catIdOf(p) === c.id) : []);
   const ask = (what: string) => whatsappUrl(settings.whatsapp, `Hi LACASA, I'd like to know more about ${what}.`);
 
-  const curtains = catBySlug("motorized-curtains");
-  const inside = curtains?.heroImage ?? curtains?.image ?? home.heroImage;
-
-  const groups = LINEUP.map((g): LineupGroup | null => {
+  const groups = LINEUP.map((g): LockGroup | null => {
     const cat = catBySlug(g.slug);
     if (!cat) return null;
     const items = productsOf(cat).map((p) => {
       const img = p.images?.[0]?.image;
+      const price = priceInfo(p, settings);
       return {
         id: String(p.id),
         model: p.model || p.name,
         name: p.model ? p.name.replace(p.model, "").trim() || p.name : (p.tagline ?? ""),
         href: productPath(p, categories),
-        image: mediaUrl(img, "card"),
+        image: mediaUrl(img, "large"),
         alt: mediaAlt(img, p.name),
-        badge: p.badge,
+        badge: p.badge && !p.name.toLowerCase().includes(p.badge.toLowerCase()) ? p.badge : null,
+        tagline: p.tagline,
+        unlock: (p.unlockMethods as string[] | undefined) ?? [],
+        price: price.show && price.price ? formatINR(price.price) : "On request",
       };
     });
     return items.length ? { key: g.slug, label: g.label, href: `/products/${cat.slug}`, items } : null;
-  }).filter((g): g is LineupGroup => Boolean(g));
+  }).filter((g): g is LockGroup => Boolean(g));
 
   const rooms = ROOMS.map((r) => {
     const cat = catBySlug(r.slug);
@@ -92,78 +99,71 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroDoor
-        lockImage={DOOR_LOCK.src}
-        lockAlt={DOOR_LOCK.alt}
-        insideImage={mediaUrl(inside, "large")}
-        insideAlt={mediaAlt(inside, "A bright living room seen through the open door")}
-        methods={(spotlight?.unlockMethods as string[] | undefined) ?? ["face", "fingerprint", "pin", "rfid", "wifi-app"]}
-      >
-        <Link href={spotHref} className="inline-flex items-baseline gap-2.5 text-[15px] font-medium">
-          <span className="model-no text-[15px] text-accent">{spotlight?.model ?? "LC820"}</span>
-          <span className="text-smoke">{spotlight?.badge ? `${spotlight.badge} smart lock` : "Smart door lock"}</span>
-        </Link>
-        <h1 className="display mt-4 text-[52px] sm:text-[76px] lg:text-[84px] xl:text-[96px]">{home.spotlightTitle ?? "It knows your face."}</h1>
-        <p className="mt-6 max-w-[46ch] text-[18px] leading-[1.5] text-charcoal sm:text-[20px]">{home.spotlightText ?? spotlight?.tagline}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href={ask(spotlight?.name ?? "your smart locks")} target="_blank" rel="noopener noreferrer" className="btn bg-whatsapp text-white hover:brightness-110">
-            <WhatsAppGlyph className="size-4" /> Ask on WhatsApp
-          </a>
-          <Link href={spotHref} className="btn-outline">
-            See the {spotlight?.model ?? "lock"}
-          </Link>
-        </div>
-      </HeroDoor>
-
-      {/* What comes with every order */}
-      <section className="border-y border-line">
-        <ul className="container-lux grid grid-cols-2 lg:grid-cols-4">
-          {proof.map((p, i) => (
-            <li
-              key={p.title}
-              className={`py-6 pr-4 ${i % 2 ? "border-l border-line pl-5 lg:pl-6" : ""} ${i === 2 ? "lg:border-l lg:pl-6" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""}`}
-            >
-              <span className="block text-[16px] font-semibold [font-stretch:110%]">{p.title}</span>
-              <span className="block text-[14px] text-smoke">{p.text}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* The line-up */}
-      {groups.length ? (
-        <section className="py-20 sm:py-28">
-          <div className="container-lux mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h2 className="headline max-w-[16ch]">A lock for every door in the house.</h2>
-              <p className="subhead mt-4 max-w-[48ch]">Main doors, glass doors and hotel rooms. Open them with a fingerprint, a PIN, a card or your phone, depending on the model.</p>
+      <HouseWalk
+        arrive={
+          <>
+            <h1 className="display text-[52px] sm:text-[96px] lg:text-[128px]">{home.walkTitle}</h1>
+            <p className="mt-4 max-w-[38ch] text-[18px] leading-[1.5] text-white/90 sm:text-[20px]">{home.walkText}</p>
+          </>
+        }
+        lock={
+          <>
+            <h2 className="display text-[44px] sm:max-w-[9ch] sm:text-[72px] lg:text-[92px]">{home.spotlightTitle ?? "It knows your face."}</h2>
+            <p className="mt-8 hidden max-w-[42ch] text-[18px] leading-[1.5] text-white/90 sm:block">{home.spotlightText ?? spotlight?.tagline}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={spotHref} className="btn-light">
+                See the {spotlight?.model ?? "lock"}
+              </Link>
+              <a href={ask(spotlight?.name ?? "your smart locks")} target="_blank" rel="noopener noreferrer" className="btn-outline-light">
+                <WhatsAppGlyph className="size-4" /> Ask on WhatsApp
+              </a>
             </div>
-            <Link href="/lock-finder" className="link-lux shrink-0">
-              Help me choose
-            </Link>
+          </>
+        }
+        room={
+          <>
+            <h2 className="display text-[44px] sm:text-[64px] lg:text-[84px]">{home.roomTitle}</h2>
+            <p className="mt-4 max-w-[36ch] text-[16px] leading-[1.5] text-white/90 sm:text-[18px]">{home.roomText}</p>
+          </>
+        }
+      />
+
+      {/* Every lock */}
+      {groups.length ? (
+        <section id="locks" className="scroll-mt-16 pb-20 pt-20 sm:pb-28 sm:pt-28">
+          <div className="container-lux mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <h2 className="headline max-w-[16ch]">Which door is it for?</h2>
+            <p className="subhead max-w-[42ch]">
+              Every lock we make, by the door it fits.{" "}
+              <Link href="/lock-finder" className="link-lux !text-[inherit]">
+                Answer a few questions
+              </Link>{" "}
+              and we&apos;ll narrow it down.
+            </p>
           </div>
-          <Lineup groups={groups} />
+          <LockWall groups={groups} />
         </section>
       ) : null}
 
       {/* Elite Series */}
       {elite ? (
-        <section className="bg-night py-20 text-white sm:py-28">
-          <div className="container-lux grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
-            <div>
-              <p className="text-[15px] font-medium text-accent-light">Elite Series touch panels</p>
-              <h2 className="headline mt-3 max-w-[14ch] text-white">Glass switches, lit in your colour.</h2>
-              <p className="mt-5 max-w-[44ch] text-[18px] leading-[1.5] text-white/70">{elite.tagline ?? "Toughened glass in a machined aluminium frame, with backlight colours and icons chosen for your home."}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={productPath(elite, categories)} className="btn-light">
-                  See the Elite Series
-                </Link>
-                <a href={ask(elite.name)} target="_blank" rel="noopener noreferrer" className="btn-outline-light">
-                  Ask about your rooms
-                </a>
-              </div>
+        <section className="overflow-hidden bg-night py-20 text-white sm:py-28">
+          <div className="container-lux">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <h2 className="headline max-w-[14ch] text-white">Your icons, lit in your colour.</h2>
+              <p className="max-w-[40ch] text-[18px] leading-[1.5] text-white/75">The Elite Series is one sheet of toughened glass in a machined aluminium frame. Choose what each icon controls, and the colour it glows.</p>
             </div>
-            <EliteGlow image={mediaUrl(elite.images?.[0]?.image, "large") ?? ""} alt={mediaAlt(elite.images?.[0]?.image, elite.name)} />
+            <div className="mx-auto mt-14 max-w-[980px]">
+              <EliteColours />
+            </div>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link href={productPath(elite, categories)} className="btn-light">
+                See the Elite Series
+              </Link>
+              <a href={ask(elite.name)} target="_blank" rel="noopener noreferrer" className="btn-outline-light">
+                <WhatsAppGlyph className="size-4" /> Plan a panel with us
+              </a>
+            </div>
           </div>
         </section>
       ) : null}
@@ -184,7 +184,7 @@ export default async function HomePage() {
                   {r.photo ? (
                     <>
                       <Image src={r.photo} alt={r.photoAlt} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.03]" />
-                      <span className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+                      <span className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/55 via-35% to-transparent to-75%" />
                     </>
                   ) : r.product ? (
                     <span className="absolute inset-y-6 right-4 w-[45%]">
@@ -192,7 +192,7 @@ export default async function HomePage() {
                     </span>
                   ) : null}
                   <span className={`relative ${r.photo ? "" : "mt-auto max-w-[55%]"}`}>
-                    <span className="block text-[26px] font-semibold leading-tight tracking-[-0.02em] [font-stretch:114%] sm:text-[30px]">{r.cat.name}</span>
+                    <span className="block font-display text-[34px] font-[450] leading-[1.02] tracking-[-0.01em] sm:text-[44px]">{r.cat.name}</span>
                     {r.cat.tagline ? <span className={`mt-2 block max-w-[34ch] text-[16px] leading-snug ${r.photo ? "text-white/80" : "text-smoke"}`}>{r.cat.tagline}</span> : null}
                     <span className={`mt-4 inline-flex items-center gap-1 text-[15px] font-medium ${r.photo ? "text-white" : "text-accent"}`}>
                       View the range <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.8} />
@@ -218,7 +218,7 @@ export default async function HomePage() {
                 <Link href={href} className="group flex items-center gap-5 py-6">
                   <Icon className="size-7 shrink-0 text-accent" strokeWidth={1.3} />
                   <span className="flex-1">
-                    <span className="block text-[22px] font-semibold leading-tight [font-stretch:112%] transition-colors group-hover:text-accent sm:text-[26px]">{title}</span>
+                    <span className="block font-display text-[28px] font-[450] leading-tight transition-colors group-hover:text-accent sm:text-[36px]">{title}</span>
                     <span className="mt-1 block text-[15px] text-smoke">{text}</span>
                   </span>
                   <ArrowUpRight className="size-6 shrink-0 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" strokeWidth={1.5} />
@@ -231,24 +231,18 @@ export default async function HomePage() {
 
       {/* Who we work with */}
       {solutions.length ? (
-        <section className="bg-stone py-20 sm:py-24">
+        <section className="pb-20 sm:pb-28">
           <div className="container-lux">
             <h2 className="headline max-w-[18ch]">For your home, or for a hundred of them.</h2>
-            <div className="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-line sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {solutions.map((s) => {
-                const img = mediaUrl(s.image, "card");
+                const img = SOLUTION_ART[s.slug] ?? mediaUrl(s.image, "large");
                 return (
-                  <Link key={s.id} href={`/solutions/${s.slug}`} className="group flex min-h-[280px] flex-col bg-paper p-7 transition-colors hover:bg-white">
-                    {img ? (
-                      <span className="relative mb-6 block aspect-[16/10] overflow-hidden rounded-[8px]">
-                        <Image src={img} alt="" fill sizes="(min-width:1024px) 270px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                      </span>
-                    ) : null}
-                    <span className="text-[22px] font-semibold leading-tight [font-stretch:112%]">{s.menuLabel || s.title}</span>
-                    <span className="mt-2 line-clamp-3 text-[15px] leading-snug text-smoke">{s.headline}</span>
-                    <span className="mt-auto inline-flex items-center gap-1 pt-5 text-[15px] font-medium text-accent">
-                      How we help <ArrowUpRight className="size-4" strokeWidth={1.8} />
-                    </span>
+                  <Link key={s.id} href={`/solutions/${s.slug}`} className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-night p-6 text-white lg:min-h-[480px]">
+                    {img ? <Image src={img} alt="" fill sizes="(min-width:1024px) 300px, 50vw" className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.04]" /> : null}
+                    <span className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/25 to-transparent" />
+                    <span className="relative font-display text-[32px] font-[450] leading-[1.02]">{s.menuLabel || s.title}</span>
+                    <span className="relative mt-2 line-clamp-3 text-[15px] leading-snug text-white/85">{s.headline}</span>
                   </Link>
                 );
               })}
@@ -310,6 +304,18 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+
+      {/* What comes with every order */}
+      <section className="border-t border-line">
+        <ul className="container-lux grid gap-x-10 gap-y-8 py-14 sm:grid-cols-2 lg:grid-cols-4">
+          {proof.map((p) => (
+            <li key={p.title}>
+              <span className="block font-display text-[24px] font-medium leading-tight">{p.title}</span>
+              <span className="mt-1 block text-[15px] text-smoke">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <RecentlyViewed className="pb-20" title="Pick up where you left off." />
 
