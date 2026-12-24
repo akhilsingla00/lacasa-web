@@ -199,6 +199,16 @@ export async function restoreSeedMedia(payload: Payload) {
   }
 }
 
+/** A Cloudinary failure as one line, from its message and code only: the full error carries the request, key and secret. */
+function cloudinaryErrorText(err: unknown): string {
+  type E = { message?: unknown; http_code?: unknown; code?: unknown; error?: { message?: unknown; http_code?: unknown; code?: unknown } };
+  const e = (err ?? {}) as E;
+  const parts = [e.message, e.error?.message, e.http_code ?? e.error?.http_code, e.code ?? e.error?.code]
+    .filter((v) => typeof v === "string" || typeof v === "number")
+    .map(String);
+  return parts.length ? parts.join(", ") : "unknown error";
+}
+
 /**
  * When Cloudinary is switched on, the catalog photos already in the database were saved on the
  * app's disk, so their new Cloudinary links point at nothing. Upload any starting-catalog photo
@@ -241,6 +251,7 @@ async function copySeedMediaToCloudinary(payload: Payload) {
         `photos folder ${ASSETS} ${(await exists(ASSETS)) ? "found" : "missing"}.`,
     );
     let copied = 0;
+    let failed = 0;
     for (const d of docs) {
       if (!d.filename) continue;
       const src = path.join(ASSETS, d.filename);
@@ -248,26 +259,25 @@ async function copySeedMediaToCloudinary(payload: Payload) {
         console.log(`[cloudinary-copy] No starting photo for ${d.filename}, skipped.`);
         continue;
       }
-      if (!have.has(publicId(d.filename))) {
-        await upload(src, publicId(d.filename));
-        copied++;
-      }
-      for (const [name, size] of Object.entries(d.sizes ?? {})) {
-        const file = (size as { filename?: string | null } | undefined)?.filename;
-        if (!file || !widths[name] || have.has(publicId(file))) continue;
-        const buf = await sharp(src).resize({ width: widths[name], withoutEnlargement: true }).toBuffer();
-        await upload(buf, publicId(file));
-        copied++;
+      try {
+        if (!have.has(publicId(d.filename))) {
+          await upload(src, publicId(d.filename));
+          copied++;
+        }
+        for (const [name, size] of Object.entries(d.sizes ?? {})) {
+          const file = (size as { filename?: string | null } | undefined)?.filename;
+          if (!file || !widths[name] || have.has(publicId(file))) continue;
+          const buf = await sharp(src).resize({ width: widths[name], withoutEnlargement: true }).toBuffer();
+          await upload(buf, publicId(file));
+          copied++;
+        }
+      } catch (err) {
+        failed++;
+        console.error(`[cloudinary-copy] Could not copy ${d.filename}: ${cloudinaryErrorText(err)}`);
       }
     }
-    console.log(`[cloudinary-copy] Copied ${copied} catalog photo files to Cloudinary.`);
+    console.log(`[cloudinary-copy] Copied ${copied} catalog photo files to Cloudinary; ${failed} photos failed.`);
   } catch (err) {
-    // Only the message: Cloudinary's error objects carry the request, including the API key and secret.
-    // Upload errors are plain { message, http_code } objects; listing errors nest them under "error".
-    type CloudinaryError = { message?: string; http_code?: number };
-    const e = err as (CloudinaryError & { error?: CloudinaryError }) | undefined;
-    const message = e?.message ?? e?.error?.message ?? "unknown error";
-    const code = e?.http_code ?? e?.error?.http_code;
-    console.error(`[cloudinary-copy] Could not copy catalog photos to Cloudinary: ${message}${code ? ` (HTTP ${code})` : ""}`);
+    console.error(`[cloudinary-copy] Could not copy catalog photos to Cloudinary: ${cloudinaryErrorText(err)}`);
   }
 }
