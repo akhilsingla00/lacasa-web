@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BadgePercent, GraduationCap, Megaphone, Users } from "lucide-react";
+import { SCENES } from "@/lib/scenes";
 import { PageHero } from "@/components/PageHero";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Reveal } from "@/components/Reveal";
@@ -21,7 +22,7 @@ const PERKS = [
 export default function PartnersPage() {
   return (
     <>
-      <PageHero eyebrow="Partner programme" title="Grow with LACASA." text="For electricians, installers, interior designers, dealers and retailers across India." crumbs={[{ name: "Partners", path: "/partners" }]} />
+      <PageHero image={SCENES.lock} eyebrow="Partner programme" title="Grow with LACASA." text="For electricians, installers, interior designers, dealers and retailers across India." crumbs={[{ name: "Partners", path: "/partners" }]} />
       <section className="container-lux pb-20">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PERKS.map(({ icon: Icon, title, text }, i) => (
@@ -39,7 +40,7 @@ export default function PartnersPage() {
         <div className="container-lux grid gap-12 py-24 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <p className="eyebrow">Apply</p>
-            <h2 className="mt-1 text-[32px] font-semibold leading-tight tracking-[-0.025em] sm:text-[40px]">Tell us about your business.</h2>
+            <h2 className="mt-1 font-display text-[38px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[52px]">Tell us about your business.</h2>
             <p className="mt-5 max-w-md text-smoke">We review every application and call you within two working days.</p>
           </div>
           <div className="rounded-[var(--radius-card)] bg-stone p-6 sm:p-10">

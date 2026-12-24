@@ -38,7 +38,7 @@ export default async function ProjectsPage() {
           </div>
         ) : (
           <div className="rounded-[var(--radius-card)] bg-stone p-10 text-center sm:p-16">
-            <p className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">Our project gallery is coming soon.</p>
+            <p className="font-display text-[34px] font-[430] leading-[1.02] tracking-[-0.01em] sm:text-[42px]">Our project gallery is coming soon.</p>
             <p className="mx-auto mt-4 max-w-md text-smoke">Meanwhile, see our latest installations on Instagram.</p>
             {settings.instagram ? (
               <a href={settings.instagram} target="_blank" rel="noopener noreferrer" className="btn-dark mt-8">

@@ -27,7 +27,7 @@ export function RecentlyViewed({ exclude, title = "Recently viewed.", className 
   return (
     <section className={className} aria-label="Recently viewed products">
       <div className="container-lux flex items-end justify-between gap-4">
-        <h2 className="text-[28px] font-semibold tracking-[-0.025em] sm:text-[32px]">{title}</h2>
+        <h2 className="font-display text-[36px] font-[430] leading-[1.02] sm:text-[48px]">{title}</h2>
         <button type="button" onClick={() => recentList.clear()} className="text-[14px] text-smoke hover:text-ink">
           Clear
         </button>

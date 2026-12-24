@@ -988,6 +988,16 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface HomePage {
   id: string;
+  /**
+   * The first thing visitors read, outside the front door.
+   */
+  walkTitle?: string | null;
+  walkText?: string | null;
+  /**
+   * Shown beside the touch panel once visitors are inside.
+   */
+  roomTitle?: string | null;
+  roomText?: string | null;
   heroEyebrow?: string | null;
   heroTitle?: string | null;
   heroText?: string | null;
@@ -1000,7 +1010,7 @@ export interface HomePage {
    */
   heroVideo?: (string | null) | Media;
   /**
-   * Flagship product with the scroll animation (e.g. LC820).
+   * Flagship lock, shown at the front door on the home page (e.g. LC820).
    */
   spotlight?: (string | null) | Product;
   spotlightTitle?: string | null;
@@ -1088,6 +1098,10 @@ export interface SiteSetting {
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
+  walkTitle?: T;
+  walkText?: T;
+  roomTitle?: T;
+  roomText?: T;
   heroEyebrow?: T;
   heroTitle?: T;
   heroText?: T;

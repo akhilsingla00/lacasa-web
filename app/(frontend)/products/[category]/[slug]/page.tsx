@@ -68,8 +68,8 @@ export default async function ProductPage({ params }: Args) {
   return (
     <>
       {/* Product sub-nav */}
-      <div className="glass sticky top-14 z-40 border-b border-ink/[0.08]">
-        <div className="mx-auto flex h-[52px] max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-8">
+      <div className="glass sticky top-16 z-40 border-b border-ink/[0.08]">
+        <div className="mx-auto flex h-[52px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
           <p className="model-no truncate text-[18px] sm:text-[20px]">{p.model || p.name}</p>
           <div className="flex shrink-0 items-center gap-5">
             <nav className="hidden items-center gap-5 text-[14px] text-ink/70 sm:flex" aria-label={`${p.name} sections`}>
@@ -93,10 +93,12 @@ export default async function ProductPage({ params }: Args) {
 
         <div className="lg:pt-4">
           <p className="flex items-center gap-3">
-            {p.model ? <span className="model-no text-[15px] text-accent">{p.model}</span> : null}
             {p.badge ? <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[12px] font-medium text-accent">{p.badge}</span> : null}
           </p>
-          <h1 className="display mt-3 text-[34px] sm:text-[42px]">{p.name}</h1>
+          <h1 className="mt-2">
+            {p.model ? <span className="display block text-[76px] sm:text-[104px]">{p.model} </span> : null}
+            <span className={p.model ? "mt-1 block text-[20px] font-medium" : "display block text-[46px] sm:text-[60px]"}>{p.model ? p.name.replace(p.model, "").trim() || p.name : p.name}</span>
+          </h1>
           {p.tagline ? <p className="mt-3 text-[19px] leading-snug text-charcoal sm:text-[21px]">{p.tagline}</p> : null}
           <div className="mt-6">
             <PriceTag info={price} size="lg" showNote />
@@ -162,15 +164,15 @@ export default async function ProductPage({ params }: Args) {
       </section>
 
       {p.summary || p.highlights?.length ? (
-        <section id="highlights" className="scroll-mt-28 bg-stone py-20 sm:py-28">
+        <section id="highlights" className="scroll-mt-28 bg-night py-20 text-white sm:py-28">
           <div className="container-lux">
-            <h2 className="headline max-w-[16ch]">What sets the {p.model || "product"} apart.</h2>
-            {p.summary ? <p className="subhead mt-5 max-w-[56ch]">{p.summary}</p> : null}
+            <h2 className="headline max-w-[16ch] text-white">What sets the {p.model || "product"} apart.</h2>
+            {p.summary ? <p className="subhead mt-5 max-w-[56ch] !text-white/80">{p.summary}</p> : null}
             {p.highlights?.length ? (
               <Reveal>
                 <ul className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                   {p.highlights.map((h) => (
-                    <li key={h.id} className="border-t-2 border-ink pt-5 text-[20px] font-semibold leading-snug tracking-[-0.01em] [font-stretch:108%]">
+                    <li key={h.id} className="border-t border-white/30 pt-5 font-display text-[26px] font-[450] leading-[1.15] sm:text-[30px]">
                       {h.text}
                     </li>
                   ))}
