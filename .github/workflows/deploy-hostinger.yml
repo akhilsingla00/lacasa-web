@@ -4,7 +4,7 @@
 #
 # One-time setup (repo Settings → Secrets and variables → Actions):
 #   - Secret HOSTINGER_API_TOKEN: an API key from hPanel (the API page).
-#   - Optional variable HOSTINGER_DOMAIN: the site's domain, once lacasaautomation.com points at it.
+#   - Optional variable HOSTINGER_DOMAIN: only if the site moves to another domain.
 name: Deploy to Hostinger
 
 on:
@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      DOMAIN: ${{ vars.HOSTINGER_DOMAIN || 'giddy-darkorange-ant-86.hostingersite.com' }}
+      DOMAIN: ${{ vars.HOSTINGER_DOMAIN || 'lacasaautomation.com' }}
     steps:
       - uses: actions/checkout@v4
 
